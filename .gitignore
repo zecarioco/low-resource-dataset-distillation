@@ -36,9 +36,9 @@ experimentos/results/confusion_matrices/*.npy
 *.toc
 *.xdv
 
-# === Bibliografia de terceiros / arquivos institucionais pesados (copyright & peso) ===
+# === Bibliografia de terceiros / arquivos institucionais (copyright & peso) ===
 referencias/
-documentos_unir/*.zip
+documentos_unir/
 
 # === Sistema operacional / editores ===
 .DS_Store
