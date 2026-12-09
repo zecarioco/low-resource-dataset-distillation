@@ -100,4 +100,4 @@ Este repositório contém uma **reimplementação independente em PyTorch modern
 
 ## Licença
 
-Código-fonte sob licença **MIT**. Texto da monografia sob **CC BY-SA 4.0**.
+Código-fonte sob licença **[MIT](LICENSE)**. Texto da monografia sob **CC BY-SA 4.0**.
