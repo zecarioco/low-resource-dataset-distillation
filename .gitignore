@@ -1,0 +1,49 @@
+# === Python / uv ===
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# === Dados brutos e artefatos pesados/temporários dos experimentos ===
+experimentos/data/
+experimentos/results/mtt_experts/
+experimentos/results/datasets/*.resume.pt
+experimentos/results/datasets/*.tmp.pt
+experimentos/results/confusion_matrices/*.npy
+
+# === LaTeX (arquivos auxiliares de compilação) ===
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.loa
+*.lof
+*.log
+*.lol
+*.loq
+*.lot
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.toc
+*.xdv
+
+# === Bibliografia de terceiros / arquivos institucionais pesados (copyright & peso) ===
+referencias/
+documentos_unir/*.zip
+
+# === Sistema operacional / editores ===
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/

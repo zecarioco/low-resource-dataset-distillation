@@ -1,0 +1,89 @@
+% REVISÃO DE LITERATURA--------------------------------------------------------
+
+\chapter{REVISÃO DE LITERATURA}
+\label{chap:fundamentacaoTeorica}
+
+Este capítulo fundamenta os conceitos teóricos e metodológicos que sustentam esta pesquisa. A Seção~\ref{sec:cnnsEscalabilidade} discute o papel das Redes Neurais Convolucionais e sua dependência de grandes volumes de dados. A Seção~\ref{sec:redAI} aborda o custo computacional e energético sob a ótica do paradigma \textit{Red AI}. A Seção~\ref{sec:coresets} apresenta técnicas clássicas de seleção de subconjuntos (\textit{coresets}), com destaque para o algoritmo \textit{Herding}. As Seções~\ref{sec:datasetDistillation}, \ref{sec:gradientMatching} e \ref{sec:trajectoryMatching} analisam os três pilares da Destilação de Datasets relevantes para este trabalho: meta-aprendizado (DD), Emparelhamento de Gradientes (DC) e Emparelhamento de Trajetórias (MTT). Por fim, a Seção~\ref{sec:testesEstatisticos} descreve os fundamentos dos testes estatísticos não paramétricos empregados na validação experimental.
+
+\section{REDES NEURAIS PROFUNDAS E A ESCALABILIDADE DE DADOS}
+\label{sec:cnnsEscalabilidade}
+
+O Aprendizado Profundo (\textit{Deep Learning}) consolidou-se como abordagem dominante em tarefas de percepção computacional, superando métodos baseados em extração manual de atributos \cite{lecun2015deep}. Em visão computacional, as Redes Neurais Convolucionais (CNNs) tornaram-se o padrão devido à sua capacidade de capturar hierarquias espaciais locais, evoluindo de arquiteturas pioneiras como a LeNet \cite{lecun1998gradient} até modelos profundos como VGG \cite{simonyan2015very} e ResNet \cite{he2016deep}.
+
+A eficácia dessas arquiteturas, contudo, está estreitamente ligada à escala dos dados rotulados. O marco representado pela AlexNet \cite{krizhevsky2012imagenet} foi viabilizado pela curadoria do conjunto ImageNet, composto por mais de 1,2 milhão de imagens \cite{deng2009imagenet}, enquanto benchmarks menores como o CIFAR-10 \cite{krizhevsky2009learning} tornaram-se padrão para estudos metodológicos controlados. Estudos empíricos demonstraram que o desempenho tende a escalar logaritmicamente com o volume de dados, reduzindo o erro de generalização à medida que novos exemplos são incorporados \cite{sun2017revisiting}. Essa dinâmica gera um paradoxo de eficiência: ganhos marginais de acurácia passam a demandar conjuntos de centenas de milhões de amostras e infraestrutura proibitiva fora de grandes ambientes industriais \cite{thompson2020computational}.
+
+\subsection{Convolução, \textit{Pooling} e Normalização em Cenários de Poucos Dados}
+\label{subsec:blocosCNN}
+
+Uma CNN típica organiza-se em blocos sequenciais compostos por camadas convolucionais (que aplicam filtros espaciais aprendíveis sobre mapas de características), funções de ativação não lineares (tipicamente ReLU), camadas de normalização e operadores de subamostragem (\textit{pooling}), encerrando-se em uma camada linear de classificação \cite{lecun2015deep}. Na literatura de aprendizado com poucos exemplos e destilação de dados, destaca-se a arquitetura modular \textit{ConvNet} \cite{gidaris2018dynamic}, que padroniza blocos idênticos de convolução $3 \times 3$ para isolar o efeito dos dados sintetizados.
+
+No contexto de conjuntos de dados condensados, dois componentes estruturais exercem impacto decisivo sobre a qualidade do aprendizado \cite{zhao2021dataset}:
+\begin{itemize}
+    \item \textbf{\textit{Average Pooling} vs. \textit{Max Pooling}:} diferentemente do \textit{Max Pooling} (que propaga gradientes apenas pelo elemento máximo de cada janela), o \textit{Average Pooling} distribui gradientes de forma suave e densa por toda a região espacial, favorecendo a atualização uniforme dos pixels sintéticos durante a destilação.
+    \item \textbf{\textit{Instance Normalization} vs. \textit{Batch Normalization}:} embora a \textit{Batch Normalization} \cite{ioffe2015batch} seja amplamente utilizada em treinamentos convencionais, suas estimativas de média e variância dependem de lotes suficientemente grandes e tornam-se instáveis quando a rede é treinada sobre apenas 1 a 50 imagens sintéticas por classe. Em contrapartida, a \textit{Instance Normalization} \cite{ulyanov2016instance} normaliza cada amostra e canal de forma independente, eliminando a dependência do tamanho do lote e proporcionando ganhos expressivos de acurácia na avaliação de conjuntos destilados \cite{zhao2021dataset}.
+\end{itemize}
+
+\section{CUSTO COMPUTACIONAL E O PARADIGMA ``RED AI''}
+\label{sec:redAI}
+
+A busca incessante por recordes de acurácia (SOTA) originou o fenômeno denominado por \citeonline{schwartz2020green} como ``\textit{Red AI}'': uma cultura de pesquisa em que ganhos incrementais de desempenho são priorizados em detrimento da eficiência computacional e energética. O custo de treinamento de modelos de ponta tem crescido acima das taxas históricas da Lei de Moore, exigindo \textit{clusters} extensos e elevado consumo elétrico \cite{strubell2019energy}.
+
+Segundo \citeonline{thompson2020computational}, o paradigma convencional aproxima-se de limites econômicos e físicos relevantes. A redundância intrínseca aos dados reais agrava esse quadro: em conjuntos como CIFAR-10 ou ImageNet, milhares de imagens geram gradientes redundantes sobre padrões já aprendidos \cite{yu2023dataset}. Em contraste, a agenda de ``\textit{Green AI}'' \cite{schwartz2020green} propõe reportar explicitamente métricas de custo (como tempo de execução, memória e operações) ao lado da acurácia, tornando a pesquisa mais acessível e sustentável.
+
+\section{SELEÇÃO DE SUBCONJUNTOS (\textit{CORESETS}) E \textit{HERDING}}
+\label{sec:coresets}
+
+Uma estratégia clássica para reduzir o volume de dados de treinamento consiste na seleção de um subconjunto representativo de amostras reais, conhecida como construção de \textit{coreset}. Além da amostragem aleatória estratificada, destaca-se o algoritmo \textit{Herding} \cite{welling2009herding}, amplamente empregado como linha de base forte em aprendizado contínuo e condensação de dados \cite{zhao2021dataset}.
+
+No \textit{Herding}, utiliza-se um extrator de características treinado no conjunto original para projetar as amostras em um espaço latente; em seguida, selecionam-se iterativamente os exemplos reais cuja média de atributos melhor aproxima o centroide de cada classe. Apesar de eficiente, todo método de \textit{coreset} apresenta duas limitações estruturais: depende de heurísticas não otimizadas diretamente para o objetivo de classificação final e está restrito a escolher instâncias existentes no \textit{dataset} original \cite{zhao2021dataset}.
+
+\section{DESTILAÇÃO DE DATASETS (\textit{DATASET DISTILLATION})}
+\label{sec:datasetDistillation}
+
+Em resposta às limitações dos \textit{coresets}, a Destilação de Datasets (\textit{Dataset Distillation} -- DD) inverte a lógica tradicional: em vez de ajustar apenas o modelo aos dados, sintetiza-se um pequeno conjunto artificial $\mathcal{S}$ (com $|\mathcal{S}| \ll |\mathcal{T}|$) tal que uma rede treinada em $\mathcal{S}$ alcance desempenho próximo ao obtido no conjunto real $\mathcal{T}$ \cite{wang2018dataset}.
+
+Na formulação pioneira de \citeonline{wang2018dataset}, o problema é modelado como uma otimização binível de meta-aprendizado (\textit{back-gradient optimization}), na qual os pesos atualizados $\theta^{\mathcal{S}}(\mathcal{S})$ após passos de descida do gradiente sobre $\mathcal{S}$ são tratados como função diferenciável dos pixels sintéticos (e de taxas de aprendizado associadas), minimizando a perda no conjunto real $\mathcal{T}$.
+
+Estendendo essa formulação, \citeonline{sucholutsky2021soft} propuseram o \textit{Soft-Label Dataset Distillation} (SLDD), relaxando a restrição de rótulos discretos (\textit{hard labels}) para aprender conjuntamente os dados sintéticos e rótulos contínuos (\textit{soft labels}). Essa modificação elevou a acurácia no CIFAR-10 (com 100 imagens e inicialização aleatória) de 36,8\% para 39,8\%, reduziu a variância no MNIST e permitiu até menos de uma amostra sintética por classe, além de estender a destilação a dados textuais via espaços contínuos de \textit{embeddings} (\textit{Text Dataset Distillation}). Contudo, por herdarem o desenrolamento recursivo do grafo computacional da otimização binível, tanto o DD quanto o SLDD mantêm elevado consumo de memória de GPU, instabilidade em horizontes longos e ausência de validação robusta de generalização entre arquiteturas distintas \cite{sucholutsky2021soft,nguyen2021dataset,zhao2021dataset,yu2023dataset}.
+
+\section{EMPARELHAMENTO DE GRADIENTES (\textit{GRADIENT MATCHING})}
+\label{sec:gradientMatching}
+
+Para superar a barreira de memória e escalabilidade do meta-aprendizado binível, \citeonline{zhao2021dataset} propuseram o método \textit{Dataset Condensation with Gradient Matching} (DC), técnica central desta pesquisa. A hipótese fundamental consiste em garantir que uma rede neural treinada sobre o conjunto sintético $\mathcal{S}$ siga trajetória semelhante, passo a passo no espaço de parâmetros, à de uma rede treinada no conjunto real $\mathcal{T}$, para diferentes inicializações aleatórias $\theta_0 \sim P_{\theta_0}$.
+
+Sob a aproximação de que os parâmetros mantêm-se próximos a cada iteração $t$, o objetivo simplifica-se para a minimização da distância entre os vetores de gradiente gerados pelos dados sintéticos e reais em relação aos mesmos parâmetros $\theta_t$:
+
+\begin{equation}
+\label{eq:dc_objetivo}
+\min_{\mathcal{S}} \; \mathbb{E}_{\theta_0 \sim P_{\theta_0}} \left[ \sum_{t=0}^{T-1} \mathcal{D}\!\left(\nabla_\theta \mathcal{L}^{\mathcal{S}}(\theta_t), \, \nabla_\theta \mathcal{L}^{\mathcal{T}}(\theta_t)\right) \right]
+\end{equation}
+
+Um aspecto crítico da formulação de \citeonline{zhao2021dataset} é a definição da função de distância $\mathcal{D}(\cdot, \cdot)$. Em vez de achatar todos os tensores da rede em um único vetor global, a distância é decomposta camada a camada e calculada para cada neurônio ou canal de saída $i$ por meio da distância do cosseno:
+
+\begin{equation}
+\label{eq:dc_distancia}
+d(\mathbf{A}, \mathbf{B}) = \sum_{i=1}^{\text{out}} \left( 1 - \frac{\mathbf{A}_{i\cdot} \cdot \mathbf{B}_{i\cdot}}{\|\mathbf{A}_{i\cdot}\| \, \|\mathbf{B}_{i\cdot}\|} \right)
+\end{equation}
+
+Essa decomposição elimina o desenrolamento recursivo do grafo computacional, reduz drasticamente o consumo de VRAM e permite atualizar os dados sintéticos separadamente por classe, viabilizando a execução em GPUs únicas de classe intermediária e promovendo forte generalização entre arquiteturas \cite{zhao2021dataset}. Adicionalmente, os autores demonstram que o uso de \textit{Instance Normalization} \cite{ulyanov2016instance} e \textit{Average Pooling} é decisivo no treinamento sobre conjuntos condensados pequenos, onde estatísticas de lote (\textit{Batch Normalization}) tornam-se instáveis.
+
+\section{EMPARELHAMENTO DE TRAJETÓRIAS (\textit{TRAJECTORY MATCHING})}
+\label{sec:trajectoryMatching}
+
+Buscando mitigar o acúmulo de erros de curto alcance inerente ao emparelhamento de um único passo (como no DC), \citeonline{cazenavette2022dataset} introduziram o método \textit{Matching Training Trajectories} (MTT). A abordagem realiza emparelhamento de longo alcance: em uma etapa \textit{offline}, treinam-se dezenas ou centenas de redes especialistas no conjunto real, armazenando suas trajetórias de parâmetros $\{\theta_t^*\}_0^T$ a cada época.
+
+Durante a destilação, inicializa-se uma rede estudante em um instante aleatório $\hat{\theta}_t := \theta_t^*$, executam-se $N$ atualizações de gradiente sobre os dados sintéticos (com taxa de aprendizado treinável $\alpha$) e minimiza-se o erro quadrático normalizado em relação ao estado futuro $\theta_{t+M}^*$ ($N \ll M$) da trajetória especialista:
+
+\begin{equation}
+\label{eq:mtt_loss}
+\mathcal{L}_{\text{MTT}} = \frac{\|\hat{\theta}_{t+N} - \theta_{t+M}^*\|_2^2}{\|\theta_t^* - \theta_{t+M}^*\|_2^2}
+\end{equation}
+
+Embora o MTT alcance acurácias substancialmente maiores no CIFAR-10 (como 46,3\% em IPC 1 e 71,6\% em IPC 50), \citeonline{cazenavette2022dataset} ressaltam limitações expressivas de recursos: no CIFAR, o pré-treinamento de 200 especialistas demanda cerca de 8 horas de GPU e aproximadamente 60 MB por trajetória ($\approx 12$ GB em disco), além de exigir retropropagação através de $N$ passos sobre todas as classes simultaneamente. Tal perfil de custo motiva o teste de estresse comparativo conduzido nesta monografia em ambiente de 6 GB de VRAM.
+
+\section{AVALIAÇÃO ESTATÍSTICA NÃO PARAMÉTRICA}
+\label{sec:testesEstatisticos}
+
+Na comparação empírica entre algoritmos de aprendizado de máquina avaliados sob múltiplas sementes aleatórias, nem sempre é válido assumir normalidade das distribuições de acurácia ou homocedasticidade. Nessas situações, testes não paramétricos oferecem maior robustez contra assimetrias e valores extremos (\textit{outliers}).
+
+O teste de postos sinalizados de Wilcoxon \cite{wilcoxon1945individual} é indicado para amostras emparelhadas (por exemplo, modelos avaliados sob as mesmas inicializações de pesos), enquanto o teste U de Mann-Whitney \cite{mann1947test} avalia diferenças estocásticas entre duas amostras independentes. Em ambos os casos, rejeita-se a hipótese nula ($H_0$: ausência de diferença significativa entre as distribuições) quando o $p$-valor obtido é inferior ao nível de significância adotado ($\alpha = 0{,}05$ ou $\alpha = 0{,}01$). Complementarmente, medidas não paramétricas de tamanho de efeito, como o Delta de Cliff, quantificam a magnitude prática da superioridade observada além da significância estatística.

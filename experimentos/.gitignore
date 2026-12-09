@@ -1,0 +1,20 @@
+# Ambientes Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Datasets baixados (recriáveis automaticamente via torchvision)
+data/
+
+# Checkpoints grandes e resultados binários (manter CSVs de resumo sob controle explícito)
+results/**/*.pt
+results/**/*.pth
+results/**/*.ckpt
+results/mtt_experts/
+
+# Sistema / IDE
+.DS_Store
+.vscode/
+.idea/
+*.log

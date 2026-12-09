@@ -1,0 +1,18 @@
+\begin{algorithm}[!htb]
+    \caption{Condensação de Datasets por Emparelhamento de Gradientes (DC).\label{alg:dc}}
+    \KwIn{Conjunto de treinamento real $\mathcal{T}$ com $C$ classes; distribuição de pesos iniciais $P_{\theta_0}$; rede neural $\phi_\theta$; passos externos $K$; passos internos $T$; atualizações $\varsigma_{\mathcal{S}}$ e $\varsigma_\theta$; taxas de aprendizado $\eta_{\mathcal{S}}$ e $\eta_\theta$.}
+    \KwOut{Conjunto de imagens sintéticas destiladas $\mathcal{S}$.}
+    Inicializar aleatoriamente o conjunto sintético $\mathcal{S}$ para as $C$ classes\;
+    \For{$k \leftarrow 0$ \KwTo $K - 1$}{
+        Amostrar inicialização aleatória dos pesos $\theta_0 \sim P_{\theta_0}$\;
+        \For{$t \leftarrow 0$ \KwTo $T - 1$}{
+            \For{$c \leftarrow 0$ \KwTo $C - 1$}{
+                Amostrar \textit{mini-batch} real $B_c^{\mathcal{T}} \sim \mathcal{T}$ e sintético $B_c^{\mathcal{S}} \sim \mathcal{S}$ da classe $c$\;
+                Calcular $\mathcal{L}_c^{\mathcal{T}}(\theta_t)$ e $\mathcal{L}_c^{\mathcal{S}}(\theta_t)$ via entropia cruzada\;
+                Atualizar $\mathcal{S}_c$ por $\varsigma_{\mathcal{S}}$ passos de SGD (taxa $\eta_{\mathcal{S}}$) minimizando $\mathcal{D}(\nabla_\theta \mathcal{L}_c^{\mathcal{S}}(\theta_t), \nabla_\theta \mathcal{L}_c^{\mathcal{T}}(\theta_t))$\;
+            }
+            Atualizar $\theta_{t+1}$ por $\varsigma_\theta$ passos de SGD (taxa $\eta_\theta$) sobre todo $\mathcal{S}$\;
+        }
+    }
+    \Return $\mathcal{S}$\;
+\end{algorithm}

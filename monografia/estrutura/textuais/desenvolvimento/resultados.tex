@@ -1,0 +1,51 @@
+% RESULTADOS-------------------------------------------------------------------
+
+\chapter{ANÁLISE E DISCUSSÃO DOS RESULTADOS}
+\label{chap:resultados}
+
+Este capítulo apresenta e discute os resultados empíricos obtidos na execução dos três blocos experimentais descritos no Capítulo~\ref{chap:metodologia}, todos conduzidos na GPU NVIDIA GeForce RTX 4050 Laptop (6 GB VRAM). Inicialmente, a Seção~\ref{sec:resBloco1} analisa o \textit{trade-off} entre compressão por IPC e acurácia no CIFAR-10. A Seção~\ref{sec:resEstatistica} apresenta os testes estatísticos e a dispersão entre execuções. A Seção~\ref{sec:resCrossArch} avalia a generalização \textit{cross-architecture}. A Seção~\ref{sec:resEficiencia} discute o custo de tempo e VRAM, seguida pelo teste de estresse comparativo frente ao MTT na Seção~\ref{sec:resMTT} e pela inspeção qualitativa das imagens sintéticas na Seção~\ref{sec:resQualitativa}.
+
+\section{DESEMPENHO PREDITIVO E CURVA DE SATURAÇÃO POR IPC}
+\label{sec:resBloco1}
+
+% [A PREENCHER APÓS EXECUÇÃO DO BLOCO 1]
+% Discutir a evolução da acurácia Top-1 de DC vs. Random vs. Herding vs. Whole Dataset nos cenários IPC 1, 10, 50 e 100, identificando o salto inicial (IPC 1 -> 10), o sweet spot (IPC 50) e retornos decrescentes em IPC 100.
+
+\input{dados/tabelas/tabela_bloco1}
+
+% [FIGURA FUTURA: Gráfico de linha Acurácia Top-1 (%) vs. IPC para DC, Herding, Random e linha horizontal do Whole Dataset.]
+
+\section{ANÁLISE ESTATÍSTICA E ESTABILIDADE ENTRE EXECUÇÕES}
+\label{sec:resEstatistica}
+
+% [A PREENCHER APÓS FASE 4]
+% Inserir boxplots das N=30 execuções por cenário e tabela de p-valores (Wilcoxon / Mann-Whitney U) + Delta de Cliff comparando DC vs. Random, DC vs. Herding e transições entre IPCs.
+
+\section{GENERALIZAÇÃO \textit{CROSS-ARCHITECTURE}}
+\label{sec:resCrossArch}
+
+% [A PREENCHER APÓS EXECUÇÃO DO BLOCO 2]
+% Analisar a transferência dos dados condensados via ConvNet-3 para ResNet-18 e VGG-11, respondendo à PQ2.
+
+\input{dados/tabelas/tabela_cross_arch}
+
+\section{EFICIÊNCIA COMPUTACIONAL: TEMPO DE CONVERGÊNCIA E VRAM}
+\label{sec:resEficiencia}
+
+% [A PREENCHER APÓS EXECUÇÃO DOS BLOCOS 1 E 2]
+% Separar claramente o tempo único de síntese do tempo de treinamento (speedup frente ao Whole Dataset) e analisar o pico de VRAM alocada/reservada nos 6 GB disponíveis.
+
+\section{TESTE DE ESTRESSE EM BAIXO RECURSO: DC VS. MTT}
+\label{sec:resMTT}
+
+% [A PREENCHER APÓS EXECUÇÃO DO BLOCO 3]
+% Apresentar evidências empíricas de VRAM, armazenamento de trajetórias especialistas e ocorrência de OOM/limitações do MTT na RTX 4050 (6 GB), respondendo à PQ3.
+
+\input{dados/tabelas/tabela_mtt_vs_dc}
+
+\section{ANÁLISE QUALITATIVA E ERROS POR CLASSE}
+\label{sec:resQualitativa}
+
+% [A PREENCHER APÓS EXECUÇÃO DO BLOCO 1]
+% 1) Grade visual das imagens sintéticas geradas pelo DC no CIFAR-10 (IPC 1 "protótipos" vs. amostras de IPC 10 exibindo diversidade de poses/cores), discutindo interpretabilidade e implicações para privacidade (LGPD).
+% 2) Matriz de confusão e acurácia por classe do CIFAR-10 (identificando classes mais resilientes à compressão extrema, como ship/plane/truck, e classes com maior confusão semântica, como cat/dog/bird).

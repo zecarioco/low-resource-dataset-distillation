@@ -1,0 +1,57 @@
+% ---------------------------------------------------------------------------------------------------------------
+% MONOGRAFIA DE TRABALHO DE CONCLUSÃO DE CURSO
+% Universidade Federal de Rondônia - UNIR / DACC
+% Baseado na customização da classe abnTeX2 (utfpr-abntex2)
+% ---------------------------------------------------------------------------------------------------------------
+% Codificação: UTF-8
+% LaTeX: abnTeX2
+% ---------------------------------------------------------------------------------------------------------------
+
+% CARREGA CLASSE PERSONALIZADA-----------------------------------------------------------------------------------
+\documentclass[%twoside,                   % Impressão em frente e verso
+                oneside,                   % Impressão apenas frente
+]{configuracoes/utfpr-abntex2}
+
+% INCLUI ARQUIVOS DE CONFIGURAÇÕES-------------------------------------------------------------------------------
+\include{configuracoes/pacotes}
+\include{configuracoes/configuracoes-pdf}
+
+% INSERE CAPA E FOLHA DE ROSTO-----------------------------------------------------------------------------------
+\include{estrutura/pre-textuais/capa}
+\include{estrutura/pre-textuais/folha-rosto}
+
+\begin{document}
+
+\pretextual
+\imprimircapa                                                                % Capa
+\imprimirfolhaderosto{}                                                      % Folha de rosto
+% INSERE ELEMENTOS PRÉ-TEXTUAIS
+%\include{estrutura/pre-textuais/folha-aprovacao}                            % Folha de Aprovação / Ata SEI
+%\include{estrutura/pre-textuais/dedicatoria}                                % Dedicatória (opcional)
+%\include{estrutura/pre-textuais/agradecimentos}                             % Agradecimentos (opcional)
+\include{estrutura/pre-textuais/epigrafe}                                    % Epígrafe (opcional)
+\include{estrutura/pre-textuais/resumo}                                      % Resumo em Português
+\include{estrutura/pre-textuais/abstract}                                    % Abstract em Inglês
+\include{estrutura/pre-textuais/listas/listas-ilustracoes/lista-figuras}     % Lista de Figuras
+\include{estrutura/pre-textuais/listas/listas-ilustracoes/lista-quadros}     % Lista de Quadros
+\include{estrutura/pre-textuais/listas/lista-tabelas}                        % Lista de Tabelas
+\include{estrutura/pre-textuais/listas/lista-siglas}                         % Lista de Abreviaturas e Siglas
+\include{estrutura/pre-textuais/listas/lista-simbolos}                       % Lista de Símbolos
+\include{estrutura/pre-textuais/listas/listas-diversas/lista-algoritmos}     % Lista de Algoritmos
+\include{estrutura/pre-textuais/sumario}                                     % Sumário
+
+\textual
+% INSERE ELEMENTOS TEXTUAIS (5 CAPÍTULOS DA MONOGRAFIA)
+\include{estrutura/textuais/introducao}                                      % Cap. 1 - Introdução
+\include{estrutura/textuais/desenvolvimento/revisao-de-literatura}           % Cap. 2 - Revisão de Literatura
+\include{estrutura/textuais/desenvolvimento/metodologia}                     % Cap. 3 - Metodologia
+\include{estrutura/textuais/desenvolvimento/resultados}                      % Cap. 4 - Análise e Discussão dos Resultados
+\include{estrutura/textuais/conclusao}                                       % Cap. 5 - Conclusão
+
+\postextual
+% INSERE ELEMENTOS PÓS-TEXTUAIS
+\include{estrutura/pos-textuais/referencias}                                 % Referências
+\include{estrutura/pos-textuais/apendices}                                   % Apêndices
+%\include{estrutura/pos-textuais/anexos}                                     % Anexos (se houver)
+
+\end{document}

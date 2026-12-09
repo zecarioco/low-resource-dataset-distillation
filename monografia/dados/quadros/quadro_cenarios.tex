@@ -1,0 +1,20 @@
+\begin{quadro}[!htb]
+    \centering
+    \caption{Cenários experimentais de escala sintética no \textit{dataset} CIFAR-10.\label{qua:cenarios}}
+    \begin{tabular}{|c|c|c|c|c|p{4.8cm}|}
+        \hline
+        \textbf{Cenário} & \textbf{IPC} & \textbf{Total} & \textbf{\% Treino} & \textbf{($T$, $\varsigma_\theta$)} & \textbf{Objetivo Experimental} \\
+        \hline
+        A & 1 & 10 & 0,02\% & (1, 1) & Prova de conceito (representação mínima) \\
+        \hline
+        B & 10 & 100 & 0,20\% & (10, 50) & Alta eficiência / maior salto de acurácia \\
+        \hline
+        C & 50 & 500 & 1,00\% & (50, 10) & Ponto de equilíbrio (\textit{sweet spot}) \\
+        \hline
+        D & 100 & 1.000 & 2,00\% & (100, 5) & Teste de saturação e estresse de recursos \\
+        \hline
+        Ref. & 5.000 & 50.000 & 100\% & --- & Limite superior (\textit{dataset} completo) \\
+        \hline
+    \end{tabular}
+    \fonte{Elaborado pelo autor com base em \citeonline{zhao2021dataset}.}
+\end{quadro}

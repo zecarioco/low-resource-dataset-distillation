@@ -1,0 +1,54 @@
+% INTRODUÇÃO-------------------------------------------------------------------
+
+\chapter{INTRODUÇÃO}
+\label{chap:introducao}
+
+O aprendizado profundo (\textit{Deep Learning}) revolucionou a computação moderna, consolidando-se como o estado da arte em tarefas complexas de visão computacional e processamento de linguagem natural \cite{lecun2015deep}. O desempenho desses modelos está historicamente associado à combinação de arquiteturas de alta capacidade com volumes massivos de dados rotulados, crescendo de forma correlacionada à escala computacional e ao tamanho do conjunto de treinamento \cite{sun2017revisiting,schwartz2020green}.
+
+Entretanto, essa dependência estabelece uma lacuna tecnológica relevante: avanços recentes frequentemente pressupõem infraestruturas de Computação de Alto Desempenho (HPC). Na literatura de Destilação de Datasets, por exemplo, \citeonline{wang2018dataset} utilizaram GPUs NVIDIA Titan Xp e V100 (incluindo execuções com quatro GPUs para inicializações aleatórias) para suportar a complexidade de otimizações biníveis. Por sua vez, \citeonline{cazenavette2022dataset} alcançaram acurácias superiores mediante o pré-treinamento e armazenamento em disco de centenas de trajetórias completas de redes especialistas (totalizando horas de GPU e dezenas de gigabytes de \textit{checkpoints}). Em contrapartida, \citeonline{zhao2021dataset} demonstraram que é possível condensar conjuntos de dados de forma mais econômica utilizando uma única GPU NVIDIA GTX 1080-Ti. Ainda assim, o cenário real de ``baixo recurso'' --- característico de instituições de ensino regionais, pequenas equipes e pesquisadores independentes --- restringe-se frequentemente a GPUs únicas de nível consumidor com memória de vídeo limitada (como 4 GB a 8 GB de VRAM).
+
+Essa barreira de \textit{hardware} dificulta a reprodução de experimentos e o desenvolvimento de modelos competitivos fora de grandes centros. Abordagens tradicionais de mitigação concentram-se na compressão do modelo, por meio de técnicas como Destilação de Conhecimento (\textit{Knowledge Distillation}), poda ou quantização. Contudo, tais métodos ainda requerem o processamento do \textit{dataset} completo na fase de treinamento, preservando os gargalos de tempo e armazenamento. Além disso, conjuntos reais apresentam alta redundância estatística, na qual milhares de amostras repetem padrões já assimilados pela rede \cite{yu2023dataset}.
+
+Nesse contexto, a Inteligência Artificial Centrada em Dados (\textit{Data-Centric AI}) tem impulsionado a técnica de Destilação de Datasets (\textit{Dataset Distillation}). Proposta originalmente por \citeonline{wang2018dataset} e aprimorada em eficiência de memória pelo método de Emparelhamento de Gradientes (\textit{Dataset Condensation with Gradient Matching} -- DC) de \citeonline{zhao2021dataset}, essa abordagem sintetiza um conjunto diminuto de imagens artificiais capaz de encapsular o sinal de aprendizado de todo o conjunto original. Resultados prévios indicam ser possível treinar redes neurais com acurácia competitiva empregando apenas 1\% ou menos do volume original de dados, abrindo também perspectivas relevantes para sustentabilidade computacional \cite{schwartz2020green} e para o compartilhamento de representações sintéticas com menor exposição de dados sensíveis sob a ótica da Lei Geral de Proteção de Dados (LGPD).
+
+Apesar desse potencial, a maior parte da literatura concentra-se na busca pela máxima acurácia absoluta (SOTA), frequentemente sem avaliar sistematicamente a viabilidade prática em GPUs de entrada com memória restrita. Assim, este trabalho investiga empiricamente a eficiência da Destilação de Datasets via Emparelhamento de Gradientes em um ambiente controlado de baixo recurso (uma única GPU NVIDIA GeForce RTX 4050 Laptop com 6 GB de VRAM), contrapondo-a à seleção aleatória, a um método clássico de \textit{coreset} (\textit{Herding}), ao treinamento no \textit{dataset} completo e a um teste de estresse do método de Emparelhamento de Trajetórias (MTT).
+
+\section{JUSTIFICATIVA}
+\label{sec:justificativa}
+
+A justificativa central desta pesquisa reside na necessidade de democratizar o desenvolvimento e a experimentação em Aprendizado Profundo. Enquanto grandes corporações treinam modelos em \textit{clusters} massivos, universidades regionais, \textit{startups} e pesquisadores independentes enfrentam barreiras econômicas impostas pela dependência de grandes volumes de dados e \textit{hardware} especializado. Investigar a Destilação de Datasets sob restrição real de memória (6 GB de VRAM) permite validar empiricamente até que ponto a compressão inteligente de dados substitui a força bruta computacional.
+
+Do ponto de vista técnico-científico, há carência de estudos comparativos que avaliem conjuntamente acurácia, tempo de convergência, pico de VRAM, generalização entre arquiteturas e limites práticos de métodos SOTA (como o MTT) sob restrição estrita de recursos. Os dados empíricos produzidos oferecem subsídios objetivos para decisões de engenharia sobre quando compensa trocar pontos percentuais de acurácia por reduções expressivas de tempo e memória.
+
+Adicionalmente, a técnica apresenta dois desdobramentos práticos relevantes: (i) \textbf{privacidade e conformidade com a LGPD}, visto que imagens destiladas são representações matemáticas sintéticas que não correspondem diretamente a indivíduos reais do banco original, favorecendo pesquisas em domínios sensíveis como saúde e finanças; e (ii) \textbf{sustentabilidade computacional (\textit{Green AI})} \cite{schwartz2020green}, pois reduzir o tempo de treinamento e a pegada de memória diminui o consumo energético associado ao desenvolvimento de modelos.
+
+\section{PERGUNTAS DE PESQUISA}
+\label{sec:perguntasPesquisa}
+
+Para orientar a investigação experimental, definem-se três perguntas de pesquisa:
+
+\begin{itemize}
+    \item \textbf{PQ1 (\textit{Trade-off} de compressão e saturação):} Qual é o impacto da variação extrema de imagens sintéticas por classe ($\text{IPC} \in \{1, 10, 50, 100\}$) via Emparelhamento de Gradientes (DC) sobre a acurácia Top-1, o tempo de convergência e o pico de VRAM no CIFAR-10 em uma GPU de 6 GB, em comparação à seleção aleatória, ao método \textit{Herding} e ao \textit{dataset} completo?
+    \item \textbf{PQ2 (Generalização \textit{cross-architecture}):} Os conjuntos sintéticos destilados com uma arquitetura leve (\textit{ConvNet-3}) transferem eficazmente para arquiteturas mais profundas não vistas na síntese (\textit{ResNet-18} e \textit{VGG-11}), mantendo vantagem estatisticamente significativa sobre os métodos de seleção?
+    \item \textbf{PQ3 (Estresse de baixo recurso -- DC vs. MTT):} Em que medida o método \textit{Matching Training Trajectories} (MTT) \cite{cazenavette2022dataset} incorre em gargalos de VRAM, tempo de pré-processamento e armazenamento em disco em uma GPU de 6 GB quando comparado ao DC?
+\end{itemize}
+
+\section{OBJETIVOS}
+\label{sec:objetivos}
+
+Este trabalho tem por objetivo geral avaliar empiricamente o impacto da compressão extrema de dados de treinamento via Destilação de Datasets por Emparelhamento de Gradientes na eficiência de Redes Neurais Convolucionais, determinando o equilíbrio (\textit{trade-off}) entre redução de tempo, consumo de memória VRAM e manutenção da acurácia preditiva em um cenário controlado de baixo recurso computacional.
+
+\subsection{Objetivos Específicos}
+\label{subsec:objetivosEspecificos}
+
+\begin{itemize}
+    \item Sintetizar conjuntos de dados artificiais compactos a partir do \textit{dataset} CIFAR-10 utilizando a técnica de Emparelhamento de Gradientes (DC), variando a escala de imagens sintéticas por classe ($\text{IPC} \in \{1, 10, 50, 100\}$).
+    \item Desenvolver um \textit{pipeline} experimental reproduzível em PyTorch capaz de automatizar a síntese, o treinamento de redes neurais e a validação no conjunto real, registrando acurácia Top-1, \textit{wall-clock time}, consumo em disco e pico de memória VRAM na GPU local (6 GB).
+    \item Realizar comparação estatística não paramétrica entre modelos treinados com dados destilados (DC), seleção aleatória (\textit{Random}), seleção por \textit{Herding} e \textit{dataset} completo, incluindo avaliação de generalização \textit{cross-architecture} (\textit{ConvNet-3}, \textit{ResNet-18} e \textit{VGG-11}).
+    \item Conduzir um teste de estresse comparativo com o método MTT no mesmo \textit{hardware} de 6 GB, quantificando seus requisitos de VRAM, armazenamento em disco e custo de pré-computação em contraste com o DC.
+\end{itemize}
+
+\section{ORGANIZAÇÃO DO TRABALHO}
+\label{sec:organizacaoTrabalho}
+
+O restante desta monografia está organizado em quatro capítulos adicionais. O Capítulo~\ref{chap:fundamentacaoTeorica} apresenta a revisão de literatura, cobrindo redes neurais convolucionais, o paradigma \textit{Red AI}, métodos de \textit{coreset}, as formulações de Destilação de Datasets (DD, DC e MTT) e os fundamentos dos testes estatísticos adotados. O Capítulo~\ref{chap:metodologia} detalha o ambiente computacional controlado, o \textit{pipeline} experimental em três blocos, os hiperparâmetros e as métricas de avaliação. O Capítulo~\ref{chap:resultados} expõe e discute os resultados quantitativos, estatísticos e qualitativos obtidos nos experimentos. Por fim, o Capítulo~\ref{chap:conclusao} apresenta as conclusões respondendo diretamente às perguntas de pesquisa, destaca limitações e aponta direções para trabalhos futuros.

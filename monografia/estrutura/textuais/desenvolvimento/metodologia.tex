@@ -1,0 +1,76 @@
+% METODOLOGIA------------------------------------------------------------------
+
+\chapter{METODOLOGIA}
+\label{chap:metodologia}
+
+Este capítulo descreve o delineamento experimental, o ambiente de \textit{hardware} controlado, o conjunto de dados e os procedimentos algorítmicos e estatísticos adotados para responder às perguntas de pesquisa definidas no Capítulo~\ref{chap:introducao}. A experimentação está organizada em três blocos complementares: (i) síntese e avaliação principal do Emparelhamento de Gradientes (DC) frente a \textit{baselines} em quatro níveis de compressão; (ii) análise de transferência entre arquiteturas (\textit{cross-architecture}); e (iii) teste de estresse de baixo recurso comparando o DC ao método MTT na mesma GPU de 6 GB.
+
+% [FIGURA FUTURA: Inserir fluxograma do pipeline experimental completo em dados/figuras/fluxograma_metodologia.pdf]
+
+\section{DELINEAMENTO DA PESQUISA E AMBIENTE COMPUTACIONAL}
+\label{sec:delineamento}
+
+A pesquisa possui natureza aplicada, experimental e quantitativa. Manipula-se como variável independente principal o número de imagens sintéticas por classe ($\text{IPC} \in \{1, 10, 50, 100\}$) e o método de condensação/seleção, observando seus efeitos sobre as variáveis dependentes: Acurácia Top-1 (\%), Tempo de Relógio (\textit{wall-clock time}) na síntese e no treinamento, Pico de Memória VRAM (MB) e Armazenamento em Disco (MB).
+
+Diferentemente de estudos conduzidos em múltiplos computadores ou em ambientes em nuvem virtualizados sujeitos a variação de carga e de GPU, todos os experimentos desta monografia são executados localmente em uma única estação de nível consumidor, cujas especificações encontram-se detalhadas no Quadro~\ref{qua:hardware}. A GPU empregada (NVIDIA GeForce RTX 4050 Laptop, com 6 GB de VRAM) materializa estritamente o cenário de baixo recurso computacional investigado, assegurando consistência absoluta nas medições temporais e de memória.
+
+\input{dados/quadros/quadro_hardware}
+
+\section{COLETA E PRÉ-PROCESSAMENTO DOS DADOS}
+\label{sec:coletaDados}
+
+Utiliza-se o conjunto de dados CIFAR-10 \cite{krizhevsky2009learning}, composto por 60.000 imagens coloridas (resolução $32 \times 32$ pixels, 3 canais RGB) distribuídas equitativamente em 10 classes (\textit{airplane}, \textit{automobile}, \textit{bird}, \textit{cat}, \textit{deer}, \textit{dog}, \textit{frog}, \textit{horse}, \textit{ship} e \textit{truck}), seguindo a partição padrão de 50.000 amostras para treinamento e 10.000 amostras para teste.
+
+Para preservar a integridade comparativa entre os métodos, não são aplicadas técnicas complexas de aumento de dados (\textit{data augmentation}) na etapa de avaliação. As imagens passam apenas por padronização por canal RGB com base na média e no desvio padrão do conjunto original de treinamento, implementada via \textit{PyTorch} \cite{paszke2019pytorch}.
+
+\section{BLOCO 1: EMPARELHAMENTO DE GRADIENTES E \textit{BASELINES}}
+\label{sec:bloco1}
+
+O núcleo experimental baseia-se no algoritmo \textit{Dataset Condensation with Gradient Matching} (DC) \cite{zhao2021dataset}, sintetizado no Algoritmo~\ref{alg:dc}. Na etapa de síntese, utiliza-se a arquitetura modular \textit{ConvNet-3} \cite{gidaris2018dynamic}, composta por três blocos sequenciais contendo convolução $3 \times 3$ com 128 filtros, \textit{Instance Normalization} \cite{ulyanov2016instance}, ativação ReLU e \textit{Average Pooling} $2 \times 2$, seguidos por uma camada linear de classificação, com inicialização de Kaiming \cite{he2015delving}.
+
+\input{dados/algoritmos/algoritmo_dc}
+
+A função de distância empregada no emparelhamento segue a Equação~(\ref{eq:dc_distancia}) (distância do cosseno por camada e por nó de saída), utilizando amostragem separada por classe com \textit{mini-batches} de 256 imagens reais. Adotam-se os hiperparâmetros recomendados no protocolo original: otimizador SGD com $K = 1000$ iterações externas, $\eta_{\mathcal{S}} = 0{,}1$, $\eta_\theta = 0{,}01$ e $\varsigma_{\mathcal{S}} = 1$. Os pares $(T, \varsigma_\theta)$ variam conforme a escala de IPC especificada no Quadro~\ref{qua:cenarios}, projetada para mapear a curva de desempenho até o regime de saturação.
+
+\input{dados/quadros/quadro_cenarios}
+
+Para cada cenário de IPC, o DC é comparado a três linhas de base:
+\begin{itemize}
+    \item \textbf{Seleção Aleatória (\textit{Random Selection}):} amostragem estratificada uniforme de IPC imagens reais por classe.
+    \item \textbf{\textit{Herding}:} método clássico de \textit{coreset} \cite{welling2009herding} que extrai representações vetoriais da penúltima camada de uma \textit{ConvNet-3} pré-treinada no conjunto real e seleciona iterativamente os exemplos mais próximos ao centroide de cada classe.
+    \item \textbf{\textit{Dataset} Completo (\textit{Whole Dataset}):} treinamento convencional sobre as 50.000 imagens reais, servindo como limite superior de acurácia e referência de custo computacional.
+\end{itemize}
+
+\section{BLOCO 2: TRANSFERÊNCIA \textit{CROSS-ARCHITECTURE}}
+\label{sec:bloco2}
+
+Para responder à PQ2, avalia-se a capacidade de generalização dos dados sintéticos sintetizados exclusivamente com a \textit{ConvNet-3} (em $\text{IPC} \in \{1, 10, 50, 100\}$) ao treinar do zero três arquiteturas distintas:
+\begin{enumerate}
+    \item \textbf{\textit{ConvNet-3}:} arquitetura de controle (mesma usada na síntese);
+    \item \textbf{\textit{ResNet-18}} \cite{he2016deep}: adaptada para entradas $32 \times 32$ e equipada com \textit{Instance Normalization} na fase de treinamento sobre dados condensados, conforme recomendação de \citeonline{zhao2021dataset};
+    \item \textbf{\textit{VGG-11}} \cite{simonyan2015very}: adaptada para CIFAR-10 com \textit{Instance Normalization}.
+\end{enumerate}
+
+Os resultados são comparados diretamente às versões treinadas com \textit{Random}, \textit{Herding} e \textit{Whole Dataset} em cada arquitetura.
+
+\section{BLOCO 3: TESTE DE ESTRESSE DE BAIXO RECURSO (MTT VS. DC)}
+\label{sec:bloco3}
+
+Para responder empiricamente à PQ3, reproduzem-se na mesma GPU RTX 4050 (6 GB) as etapas críticas do algoritmo \textit{Matching Training Trajectories} (MTT) \cite{cazenavette2022dataset}:
+\begin{enumerate}
+    \item \textbf{Geração de trajetórias especialistas:} treinamento de modelos especialistas (\textit{ConvNet-3}) no CIFAR-10 completo com salvamento de \textit{checkpoints} por época, mensurando tempo por trajetória, espaço ocupado em disco e projeção para o protocolo completo de 200 especialistas.
+    \item \textbf{Estresse de VRAM na destilação:} execução do desenrolamento de $N$ passos sobre o estudante nos cenários $\text{IPC} \in \{1, 10, 50, 100\}$, registrando o pico de VRAM, o tempo por iteração e eventuais ocorrências de esgotamento de memória (\textit{CUDA Out of Memory} -- OOM) ou restrições necessárias de tamanho de lote sintético.
+\end{enumerate}
+
+\section{MÉTRICAS DE AVALIAÇÃO E PROTOCOLO ESTATÍSTICO}
+\label{sec:metricasProtocolo}
+
+O \textit{pipeline} automatizado registra, para cada execução, quatro grupos de métricas:
+\begin{enumerate}
+    \item \textbf{Desempenho preditivo:} Acurácia Top-1 (\%), F1-Macro e matriz de confusão (acurácia por classe) sobre o conjunto real de teste (10.000 imagens), além das curvas de acurácia e perda por época.
+    \item \textbf{Eficiência temporal:} Tempo total de relógio (\textit{wall-clock time}, em segundos e minutos), distinguindo explicitamente o \textbf{tempo de síntese} (custo único amortizável) do \textbf{tempo de treinamento} do classificador e calculando o fator de aceleração (\textit{speedup}) frente ao \textit{dataset} completo.
+    \item \textbf{Pegada de memória (VRAM):} Pico de memória alocada (\texttt{torch.cuda.max\_\allowbreak memory\_\allowbreak allocated}) e reservada (\texttt{torch.cuda.max\_\allowbreak memory\_\allowbreak reserved}), em MB, tanto na fase de síntese quanto na fase de treinamento.
+    \item \textbf{Armazenamento em disco:} Espaço ocupado (em MB) pelos conjuntos de treinamento e eventuais artefatos auxiliares (como trajetórias especialistas no MTT).
+\end{enumerate}
+
+Para assegurar rigor estatístico, cada cenário de método e IPC no Bloco 1 é executado com \textbf{3 sementes independentes de síntese/seleção}, e cada conjunto obtido é avaliado em \textbf{10 redes inicializadas aleatoriamente} do zero, totalizando $N = 30$ execuções independentes por cenário. Os resultados são resumidos por média $\pm$ desvio padrão, mediana e intervalo interquartil (boxplots). As comparações pareadas e entre grupos utilizam os testes não paramétricos de Wilcoxon \cite{wilcoxon1945individual} e Mann-Whitney U \cite{mann1947test} aos níveis de significância $\alpha = 0{,}05$ e $\alpha = 0{,}01$, acompanhados do tamanho de efeito (Delta de Cliff).

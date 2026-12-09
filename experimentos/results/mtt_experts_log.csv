@@ -1,0 +1,4 @@
+expert_idx,epochs,wall_time_sec,peak_vram_allocated_mb,peak_vram_reserved_mb,disk_mb_per_expert,projected_200_experts_hours,projected_200_experts_gb
+0,50,316.4991,518.9,880.0,62.4385,17.58,12.2
+1,50,318.2155,521.34,882.0,62.4385,17.68,12.2
+2,50,318.5082,521.34,882.0,62.4385,17.69,12.2
