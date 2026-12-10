@@ -29,7 +29,7 @@ jobs:
           args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
 
       - name: Preparar arquivo final do PDF
-        run: cp monografia/utfpr-tcc.pdf monografia-tcc.pdf
+        run: cp monografia/utfpr-tcc.pdf DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf
 
       - name: Atualizar tag latest
         run: |
@@ -37,6 +37,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -f latest
           git push -f origin latest
+
+      - name: Remover PDF com nome antigo da release latest (se existir)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release delete-asset latest monografia-tcc.pdf --yes || true
 
       - name: Publicar PDF na release latest
         uses: softprops/action-gh-release@v2
@@ -48,5 +53,5 @@ jobs:
             Compilação automática da monografia em LaTeX (`abnTeX2`).
 
             - **Commit:** `${{ github.sha }}`
-            - **Download direto:** `monografia-tcc.pdf`
-          files: monografia-tcc.pdf
+            - **Download direto:** `DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf`
+          files: DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf

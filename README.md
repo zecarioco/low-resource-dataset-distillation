@@ -72,7 +72,7 @@ cd experimentos
 ```
 
 ### 3. Monografia (PDF e Compilação LaTeX)
-- **Download da última versão compilada:** [monografia-tcc.pdf (Release `latest`)](https://github.com/zecarioco/low-resource-dataset-distillation/releases/latest/download/monografia-tcc.pdf) — atualizado automaticamente via GitHub Actions a cada alteração em `monografia/`.
+- **Download da última versão compilada:** [DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf (Release `latest`)](https://github.com/zecarioco/low-resource-dataset-distillation/releases/latest/download/DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf) — atualizado automaticamente via GitHub Actions a cada alteração em `monografia/`.
 
 Para compilar localmente:
 ```bash
