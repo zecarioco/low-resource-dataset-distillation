@@ -2,7 +2,7 @@
 
 **Uma Análise Empírica de Compressão, Transferibilidade e Custo Espaço-Temporal**
 
-Monografia de Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação — DACC / Universidade Federal de Rondônia, UNIR, Porto Velho, 2026).
+Monografia de Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação — FAETI / Universidade Federal de Rondônia, UNIR, Porto Velho, 2026).
 
 - **Autor:** José Estevão Marques Rocha
 - **Orientador:** Prof. Lucas Marques da Cunha
@@ -26,7 +26,7 @@ A pesquisa responde a três perguntas centrais sobre o *dataset* **CIFAR-10**:
 .
 ├── CITATION.cff          # Metadados de citação e referências estruturadas (CFF 1.2.0)
 ├── README.md
-├── monografia/           # Texto completo da monografia em LaTeX (template abnTeX2 DACC/UNIR)
+├── monografia/           # Texto completo da monografia em LaTeX (template abnTeX2 FAETI/UNIR)
 │   ├── utfpr-tcc.tex     # Arquivo principal de compilação
 │   ├── estrutura/        # Capítulos pré-textuais, textuais e pós-textuais
 │   ├── dados/            # Figuras, quadros, tabelas e algoritmos

@@ -1,6 +1,6 @@
 # Experimentos — Destilação de Datasets em Cenários de Baixo Recurso Computacional
 
-Repositório experimental do TCC 2 (DACC/UNIR — José Estevão Marques Rocha).
+Repositório experimental do TCC 2 (FAETI/UNIR — José Estevão Marques Rocha).
 
 ## Estrutura do Projeto
 
