@@ -35,6 +35,7 @@ experimentos/results/confusion_matrices/*.npy
 *.synctex.gz
 *.toc
 *.xdv
+monografia/utfpr-tcc.pdf
 
 # === Bibliografia de terceiros / arquivos institucionais (copyright & peso) ===
 referencias/

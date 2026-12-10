@@ -71,7 +71,10 @@ cd experimentos
 .venv/bin/python scripts/run_phase3.py --profile full --ipcs 10
 ```
 
-### 3. Compilação da Monografia (LaTeX)
+### 3. Monografia (PDF e Compilação LaTeX)
+- **Download da última versão compilada:** [monografia-tcc.pdf (Release `latest`)](https://github.com/zecarioco/low-resource-dataset-distillation/releases/latest/download/monografia-tcc.pdf) — atualizado automaticamente via GitHub Actions a cada alteração em `monografia/`.
+
+Para compilar localmente:
 ```bash
 cd monografia
 latexmk -pdf utfpr-tcc.tex

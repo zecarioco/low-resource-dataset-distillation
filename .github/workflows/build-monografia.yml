@@ -1,0 +1,52 @@
+name: Compilar Monografia (LaTeX)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "monografia/**"
+      - ".github/workflows/build-monografia.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-pdf:
+    name: Compilar PDF e atualizar release latest
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Compilar LaTeX (abnTeX2 / latexmk)
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: monografia
+          root_file: utfpr-tcc.tex
+          latexmk_use_lualatex: false
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
+
+      - name: Preparar arquivo final do PDF
+        run: cp monografia/utfpr-tcc.pdf monografia-tcc.pdf
+
+      - name: Atualizar tag latest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f latest
+          git push -f origin latest
+
+      - name: Publicar PDF na release latest
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: "Monografia TCC (Última Versão)"
+          make_latest: true
+          body: |
+            Compilação automática da monografia em LaTeX (`abnTeX2`).
+
+            - **Commit:** `${{ github.sha }}`
+            - **Download direto:** `monografia-tcc.pdf`
+          files: monografia-tcc.pdf
