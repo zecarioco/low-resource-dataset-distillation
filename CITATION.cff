@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-message: "Se você utilizar este código, dados experimentais ou metodologia, por favor cite este TCC e os artigos base listados em references."
-type: thesis
-title: "Destilação de Conjuntos de Dados para Treinamento de Redes Neurais em Cenários de Baixo Recurso Computacional: Uma Análise Empírica de Compressão, Transferibilidade e Custo Espaço-Temporal"
+message: "Se você utilizar este código, dados experimentais ou metodologia, por favor cite este TCC."
+type: software
+title: "Destilação de Conjuntos de Dados para Treinamento de Redes Neurais em Cenários de Baixo Recurso Computacional"
 authors:
   - family-names: "Rocha"
     given-names: "José Estevão Marques"
-    affiliation: "Universidade Federal de Rondônia (UNIR) — Departamento Acadêmico de Ciência da Computação (DACC)"
-year: 2026
+    affiliation: "Universidade Federal de Rondônia (UNIR)"
+date-released: "2026-12-09"
 repository-code: "https://github.com/zecarioco/low-resource-dataset-distillation"
 keywords:
   - dataset distillation
@@ -17,8 +17,20 @@ keywords:
   - convolutional neural networks
   - CIFAR-10
 license: MIT
+preferred-citation:
+  type: thesis
+  title: "Destilação de Conjuntos de Dados para Treinamento de Redes Neurais em Cenários de Baixo Recurso Computacional: Uma Análise Empírica de Compressão, Transferibilidade e Custo Espaço-Temporal"
+  authors:
+    - family-names: "Rocha"
+      given-names: "José Estevão Marques"
+      affiliation: "Universidade Federal de Rondônia (UNIR)"
+  year: 2026
+  institution:
+    name: "Universidade Federal de Rondônia (UNIR) — Departamento Acadêmico de Ciência da Computação (DACC)"
+    city: "Porto Velho"
+    country: BR
 references:
-  - type: article
+  - type: conference-paper
     title: "Dataset Condensation with Gradient Matching"
     authors:
       - family-names: "Zhao"
@@ -73,7 +85,7 @@ references:
       - type: other
         value: "arXiv:1811.10959"
         description: "arXiv preprint"
-  - type: article
+  - type: conference-paper
     title: "Soft-Label Dataset Distillation and Text Dataset Distillation"
     authors:
       - family-names: "Sucholutsky"
