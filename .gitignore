@@ -12,6 +12,9 @@ experimentos/results/mtt_experts/
 experimentos/results/datasets/*.resume.pt
 experimentos/results/datasets/*.tmp.pt
 experimentos/results/confusion_matrices/*.npy
+experimentos/results/runner.log
+experimentos/results/.runner.*
+experimentos/results/.watchdog.pid
 
 # === LaTeX (arquivos auxiliares de compilação) ===
 *.aux

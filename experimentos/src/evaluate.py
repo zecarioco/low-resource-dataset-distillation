@@ -12,6 +12,7 @@ import torch
 import torch.nn as nn
 from sklearn.metrics import confusion_matrix, f1_score
 
+from src.control import check_stop
 from src.data import CIFAR10Bundle, load_cifar10, make_tensor_loader
 from src.models import get_network
 from src.utils import VRAMTimer, append_csv_row, get_device, get_disk_size_mb, save_json, seed_everything
@@ -122,6 +123,7 @@ def evaluate_saved_dataset(
         cm_sum = np.zeros((10, 10), dtype=np.int64)
         ran_any = False
         for es in range(eval_seeds):
+            check_stop(f"eval {method} IPC={ipc} seed={syn_seed} {arch} es={es}")
             eval_seed = 1000 * syn_seed + es
             if (method, ipc, syn_seed, arch, eval_seed) in existing_keys:
                 print(f"    [SKIP SEED] {method:8s} | IPC={ipc:4d} | syn_seed={syn_seed} | {arch:8s} | eval_seed={eval_seed}", flush=True)

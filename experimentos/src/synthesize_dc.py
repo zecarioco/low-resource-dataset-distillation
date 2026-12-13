@@ -11,6 +11,7 @@ import torch
 import torch.nn as nn
 from tqdm import tqdm
 
+from src.control import StopRequested, stop_requested
 from src.data import CIFAR10Bundle, load_cifar10
 from src.losses import gradient_matching_loss
 from src.models import get_network
@@ -114,6 +115,28 @@ def synthesize_dc(
 
     ckpt_every = 10 if ipc >= 50 else (25 if ipc >= 10 else 50)
     session_t0 = time.perf_counter()
+
+    def _save_resume(k_done: int) -> None:
+        """Checkpoint resumível atômico (imagens, otimizador, tempo e pico de VRAM acumulados)."""
+        cur_alloc = torch.cuda.max_memory_allocated(device) / (1024 ** 2) if device.type == "cuda" else 0.0
+        cur_res = torch.cuda.max_memory_reserved(device) / (1024 ** 2) if device.type == "cuda" else 0.0
+        tmp_resume = resume_path.with_suffix(".tmp.pt")
+        torch.save(
+            {
+                "images": image_syn.detach().cpu(),
+                "optimizer_state": optimizer_img.state_dict(),
+                "method": "dc",
+                "ipc": ipc,
+                "seed": seed,
+                "iter": k_done,
+                "K_target": outer_k,
+                "elapsed_sec": prev_elapsed_sec + (time.perf_counter() - session_t0),
+                "peak_vram_allocated_mb": max(prev_peak_alloc_mb, cur_alloc),
+                "peak_vram_reserved_mb": max(prev_peak_res_mb, cur_res),
+            },
+            tmp_resume,
+        )
+        tmp_resume.replace(resume_path)
     with VRAMTimer(device) as timer:
         pbar = tqdm(range(start_k, outer_k), initial=start_k, total=outer_k, desc=f"DC IPC={ipc} seed={seed}", ncols=100)
         for k in pbar:
@@ -182,35 +205,17 @@ def synthesize_dc(
                     flush=True,
                 )
 
-            # Checkpoint resumível atômico (a cada 10 iterações para IPC>=50, ou 50 para IPC<=10)
+            # Checkpoint resumível atômico (a cada 10 iterações para IPC>=50, 25 para IPC=10, 50 para IPC=1)
             if (k + 1) % ckpt_every == 0 and (k + 1) < outer_k:
-                cur_alloc = (
-                    torch.cuda.max_memory_allocated(device) / (1024 ** 2)
-                    if device.type == "cuda"
-                    else 0.0
-                )
-                cur_res = (
-                    torch.cuda.max_memory_reserved(device) / (1024 ** 2)
-                    if device.type == "cuda"
-                    else 0.0
-                )
-                tmp_resume = resume_path.with_suffix(".tmp.pt")
-                torch.save(
-                    {
-                        "images": image_syn.detach().cpu(),
-                        "optimizer_state": optimizer_img.state_dict(),
-                        "method": "dc",
-                        "ipc": ipc,
-                        "seed": seed,
-                        "iter": k + 1,
-                        "K_target": outer_k,
-                        "elapsed_sec": prev_elapsed_sec + (time.perf_counter() - session_t0),
-                        "peak_vram_allocated_mb": max(prev_peak_alloc_mb, cur_alloc),
-                        "peak_vram_reserved_mb": max(prev_peak_res_mb, cur_res),
-                    },
-                    tmp_resume,
-                )
-                tmp_resume.replace(resume_path)
+                _save_resume(k + 1)
+
+            # Pausa graciosa: salva o estado exato ao fim da iteração e encerra
+            if stop_requested() and (k + 1) < outer_k:
+                if (k + 1) % ckpt_every != 0:
+                    _save_resume(k + 1)
+                pbar.close()
+                print(f"[DC PAUSA] IPC={ipc:3d} | seed={seed} | checkpoint salvo em k={k + 1}/{outer_k}", flush=True)
+                raise StopRequested(f"DC IPC={ipc} seed={seed} k={k + 1}/{outer_k}")
 
     # Salva artefatos finais
     final_imgs = image_syn.detach().cpu()
