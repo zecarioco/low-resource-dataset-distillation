@@ -1,6 +1,6 @@
-# Destilação de Conjuntos de Dados para Treinamento de Redes Neurais em Cenários de Baixo Recurso Computacional
+# Destilação de Conjuntos de Dados para Redes Neurais em Baixo Recurso
 
-**Uma Análise Empírica de Compressão, Transferibilidade e Custo Espaço-Temporal**
+**Uma Análise Empírica**
 
 Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação — FAETI / Universidade Federal de Rondônia, UNIR, Porto Velho, 2026).
 

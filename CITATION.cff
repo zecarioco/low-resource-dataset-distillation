@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Se você utilizar este código, dados experimentais ou metodologia, por favor cite este TCC."
 type: software
-title: "Destilação de Conjuntos de Dados para Treinamento de Redes Neurais em Cenários de Baixo Recurso Computacional"
+title: "Destilação de Conjuntos de Dados para Redes Neurais em Baixo Recurso: Uma Análise Empírica"
 authors:
   - family-names: "Rocha"
     given-names: "José Estevão Marques"
@@ -19,7 +19,7 @@ keywords:
 license: MIT
 preferred-citation:
   type: thesis
-  title: "Destilação de Conjuntos de Dados para Treinamento de Redes Neurais em Cenários de Baixo Recurso Computacional: Uma Análise Empírica de Compressão, Transferibilidade e Custo Espaço-Temporal"
+  title: "Destilação de Conjuntos de Dados para Redes Neurais em Baixo Recurso: Uma Análise Empírica"
   authors:
     - family-names: "Rocha"
       given-names: "José Estevão Marques"
