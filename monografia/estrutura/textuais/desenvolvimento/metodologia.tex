@@ -3,16 +3,16 @@
 \chapter{METODOLOGIA}
 \label{chap:metodologia}
 
-Este capítulo descreve o delineamento experimental, o ambiente de \textit{hardware} controlado, o conjunto de dados e os procedimentos algorítmicos e estatísticos adotados para responder às perguntas de pesquisa definidas no Capítulo~\ref{chap:introducao}. A experimentação está organizada em três blocos complementares: (i) síntese e avaliação principal do Emparelhamento de Gradientes (DC) frente a \textit{baselines} em quatro níveis de compressão; (ii) análise de transferência entre arquiteturas (\textit{cross-architecture}); e (iii) teste de estresse de baixo recurso comparando o DC ao método MTT na mesma GPU de 6 GB.
+Este capítulo apresenta o delineamento experimental, o ambiente de \textit{hardware}, o conjunto de dados e os procedimentos algorítmicos e estatísticos usados para responder às perguntas do Capítulo~\ref{chap:introducao}. Os experimentos dividem-se em três blocos: síntese e avaliação principal do Emparelhamento de Gradientes (DC) frente aos \textit{baselines} em quatro níveis de compressão; transferência entre arquiteturas (\textit{cross-architecture}); e teste de estresse comparando o DC ao MTT na mesma GPU de 6 GB.
 
 % [FIGURA FUTURA: Inserir fluxograma do pipeline experimental completo em dados/figuras/fluxograma_metodologia.pdf]
 
 \section{DELINEAMENTO DA PESQUISA E AMBIENTE COMPUTACIONAL}
 \label{sec:delineamento}
 
-A pesquisa possui natureza aplicada, experimental e quantitativa. Manipula-se como variável independente principal o número de imagens sintéticas por classe ($\text{IPC} \in \{1, 10, 50, 100\}$) e o método de condensação/seleção, observando seus efeitos sobre as variáveis dependentes: Acurácia Top-1 (\%), Tempo de Relógio (\textit{wall-clock time}) na síntese e no treinamento, Pico de Memória VRAM (MB) e Armazenamento em Disco (MB).
+A pesquisa é aplicada, experimental e quantitativa. Variam-se o número de imagens sintéticas por classe ($\text{IPC} \in \{1, 10, 50, 100\}$) e o método de condensação ou seleção, medindo o efeito sobre quatro variáveis dependentes: Acurácia Top-1 (\%), tempo de relógio (\textit{wall-clock time}) na síntese e no treinamento, pico de VRAM (MB) e espaço em disco (MB).
 
-Diferentemente de estudos conduzidos em múltiplos computadores ou em ambientes em nuvem virtualizados sujeitos a variação de carga e de GPU, todos os experimentos desta monografia são executados localmente em uma única estação de nível consumidor, cujas especificações encontram-se detalhadas no Quadro~\ref{qua:hardware}. A GPU empregada (NVIDIA GeForce RTX 4050 Laptop, com 6 GB de VRAM) materializa estritamente o cenário de baixo recurso computacional investigado, assegurando consistência absoluta nas medições temporais e de memória.
+Em vez de distribuir execuções por máquinas diferentes ou instâncias em nuvem sujeitas a variação de carga, todos os experimentos rodam localmente na mesma máquina de consumo, descrita no Quadro~\ref{qua:hardware}. O uso da mesma NVIDIA GeForce RTX 4050 Laptop (6 GB de VRAM) reproduz o cenário de baixo recurso investigado e mantém todas as medições de tempo e memória diretamente comparáveis.
 
 \input{dados/quadros/quadro_hardware}
 
@@ -21,12 +21,12 @@ Diferentemente de estudos conduzidos em múltiplos computadores ou em ambientes 
 
 Utiliza-se o conjunto de dados CIFAR-10 \cite{krizhevsky2009learning}, composto por 60.000 imagens coloridas (resolução $32 \times 32$ pixels, 3 canais RGB) distribuídas equitativamente em 10 classes (\textit{airplane}, \textit{automobile}, \textit{bird}, \textit{cat}, \textit{deer}, \textit{dog}, \textit{frog}, \textit{horse}, \textit{ship} e \textit{truck}), seguindo a partição padrão de 50.000 amostras para treinamento e 10.000 amostras para teste.
 
-Para preservar a integridade comparativa entre os métodos, não são aplicadas técnicas complexas de aumento de dados (\textit{data augmentation}) na etapa de avaliação. As imagens passam apenas por padronização por canal RGB com base na média e no desvio padrão do conjunto original de treinamento, implementada via \textit{PyTorch} \cite{paszke2019pytorch}.
+Para manter a comparação justa entre os métodos, a avaliação não aplica \textit{data augmentation}. As imagens recebem apenas padronização por canal RGB com a média e o desvio padrão do conjunto de treinamento, implementada em \textit{PyTorch} \cite{paszke2019pytorch}.
 
 \section{BLOCO 1: EMPARELHAMENTO DE GRADIENTES E \textit{BASELINES}}
 \label{sec:bloco1}
 
-O núcleo experimental baseia-se no algoritmo \textit{Dataset Condensation with Gradient Matching} (DC) \cite{zhao2021dataset}, sintetizado no Algoritmo~\ref{alg:dc}. Na etapa de síntese, utiliza-se a arquitetura modular \textit{ConvNet-3} \cite{gidaris2018dynamic}, composta por três blocos sequenciais contendo convolução $3 \times 3$ com 128 filtros, \textit{Instance Normalization} \cite{ulyanov2016instance}, ativação ReLU e \textit{Average Pooling} $2 \times 2$, seguidos por uma camada linear de classificação, com inicialização de Kaiming \cite{he2015delving}.
+O Bloco 1 implementa o algoritmo \textit{Dataset Condensation with Gradient Matching} (DC) \cite{zhao2021dataset}, resumido no Algoritmo~\ref{alg:dc}. Na síntese, utiliza-se a arquitetura \textit{ConvNet-3} \cite{gidaris2018dynamic}, com três blocos sequenciais de convolução $3 \times 3$ (128 filtros), \textit{Instance Normalization} \cite{ulyanov2016instance}, ReLU e \textit{Average Pooling} $2 \times 2$, seguidos por uma camada linear de classificação com inicialização de Kaiming \cite{he2015delving}.
 
 \input{dados/algoritmos/algoritmo_dc}
 
@@ -73,4 +73,4 @@ O \textit{pipeline} automatizado registra, para cada execução, quatro grupos d
     \item \textbf{Armazenamento em disco:} Espaço ocupado (em MB) pelos conjuntos de treinamento e eventuais artefatos auxiliares (como trajetórias especialistas no MTT).
 \end{enumerate}
 
-Para assegurar rigor estatístico, cada cenário de método e IPC no Bloco 1 é executado com \textbf{3 sementes independentes de síntese/seleção}, e cada conjunto obtido é avaliado em \textbf{10 redes inicializadas aleatoriamente} do zero, totalizando $N = 30$ execuções independentes por cenário. Os resultados são resumidos por média $\pm$ desvio padrão, mediana e intervalo interquartil (boxplots). As comparações pareadas e entre grupos utilizam os testes não paramétricos de Wilcoxon \cite{wilcoxon1945individual} e Mann-Whitney U \cite{mann1947test} aos níveis de significância $\alpha = 0{,}05$ e $\alpha = 0{,}01$, acompanhados do tamanho de efeito (Delta de Cliff).
+Para cada combinação de método e IPC nos Blocos 1 e 2, executam-se 3 sementes independentes de síntese ou seleção, e cada conjunto resultante é avaliado em 10 redes inicializadas aleatoriamente do zero, totalizando $N = 30$ execuções por cenário. Os resultados são resumidos por média $\pm$ desvio padrão, mediana e intervalo interquartil (boxplots). As comparações usam os testes não paramétricos de Wilcoxon \cite{wilcoxon1945individual} e Mann-Whitney U \cite{mann1947test} ($\alpha = 0{,}05$ e $\alpha = 0{,}01$), acompanhados do Delta de Cliff como medida de tamanho de efeito.

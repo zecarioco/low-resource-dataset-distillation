@@ -3,7 +3,7 @@
 \chapter{ANÁLISE E DISCUSSÃO DOS RESULTADOS}
 \label{chap:resultados}
 
-Este capítulo apresenta e discute os resultados empíricos obtidos na execução dos três blocos experimentais descritos no Capítulo~\ref{chap:metodologia}, todos conduzidos na GPU NVIDIA GeForce RTX 4050 Laptop (6 GB VRAM). Inicialmente, a Seção~\ref{sec:resBloco1} analisa o \textit{trade-off} entre compressão por IPC e acurácia no CIFAR-10. A Seção~\ref{sec:resEstatistica} apresenta os testes estatísticos e a dispersão entre execuções. A Seção~\ref{sec:resCrossArch} avalia a generalização \textit{cross-architecture}. A Seção~\ref{sec:resEficiencia} discute o custo de tempo e VRAM, seguida pelo teste de estresse comparativo frente ao MTT na Seção~\ref{sec:resMTT} e pela inspeção qualitativa das imagens sintéticas na Seção~\ref{sec:resQualitativa}.
+Este capítulo apresenta os resultados dos três blocos experimentais descritos no Capítulo~\ref{chap:metodologia}, todos executados na GPU NVIDIA GeForce RTX 4050 Laptop (6 GB VRAM). As seções cobrem a curva de acurácia por IPC (Seção~\ref{sec:resBloco1}), os testes estatísticos e a dispersão entre sementes (Seção~\ref{sec:resEstatistica}), a transferência entre arquiteturas (Seção~\ref{sec:resCrossArch}), o custo de tempo e VRAM (Seção~\ref{sec:resEficiencia}), o teste de estresse frente ao MTT (Seção~\ref{sec:resMTT}) e a inspeção qualitativa das imagens destiladas e erros por classe (Seção~\ref{sec:resQualitativa}).
 
 \section{DESEMPENHO PREDITIVO E CURVA DE SATURAÇÃO POR IPC}
 \label{sec:resBloco1}
