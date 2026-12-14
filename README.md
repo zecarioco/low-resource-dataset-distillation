@@ -1,26 +1,21 @@
-# Destilação de Conjuntos de Dados para Redes Neurais em Baixo Recurso
-
-**Uma Análise Empírica**
+# Destilação de Conjuntos de Dados para Redes Neurais em Baixo Recurso: Uma Análise Empírica
 
 Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação — FAETI / Universidade Federal de Rondônia, UNIR, Porto Velho, 2026).
 
-- **Autor:** José Estevão Marques Rocha
-- **Orientador:** Prof. Lucas Marques da Cunha
+Autor: José Estevão Marques Rocha  
+Orientador: Prof. Lucas Marques da Cunha
 
----
+## Visão geral
 
-## Visão Geral
+Este repositório reúne o texto do TCC em LaTeX (`abnTeX2`) e o código experimental em PyTorch usados para avaliar técnicas de Destilação de Conjuntos de Dados (*Dataset Distillation / Condensation*) em uma única GPU de consumo (NVIDIA GeForce RTX 4050 Laptop, 6 GB de VRAM, 60 W de TDP).
 
-Este repositório reúne a **monografia em LaTeX (`abnTeX2`)** e o **_pipeline_ experimental completo em PyTorch** desenvolvidos para avaliar empiricamente técnicas de **Destilação de Conjuntos de Dados (*Dataset Distillation / Condensation*)** sob restrição real de *hardware* de consumo (**GPU única NVIDIA GeForce RTX 4050 Laptop com 6 GB de VRAM e 60 W de TDP**).
+Os experimentos no CIFAR-10 investigam três perguntas:
 
-A pesquisa responde a três perguntas centrais sobre o *dataset* **CIFAR-10**:
-1. **PQ1 (Compressão vs. Acurácia e Custo):** qual o *trade-off* entre compressão extrema (`IPC ∈ {1, 10, 50, 100}`), acurácia Top-1, tempo de síntese/treinamento e pico de VRAM no método de **Emparelhamento de Gradientes (DC)** frente à seleção aleatória (*Random*), *coreset* (*Herding*) e conjunto completo (*Whole Dataset*)?
-2. **PQ2 (Transferência entre Arquiteturas):** conjuntos destilados usando `ConvNet-3` generalizam para arquiteturas mais profundas (`VGG-11` e `ResNet-18`, todas com `InstanceNorm`)?
-3. **PQ3 (Viabilidade em 6 GB de VRAM — DC vs. MTT):** quais os limites práticos de memória, tempo *offline* e disco do **Emparelhamento de Trajetórias (MTT)** frente ao **DC** em uma GPU de 6 GB?
+1. **PQ1 (Compressão vs. acurácia e custo):** qual o compromisso entre compressão (`IPC ∈ {1, 10, 50, 100}`), acurácia Top-1, tempo de síntese/treino e pico de VRAM no Emparelhamento de Gradientes (DC) em comparação com seleção aleatória, *Herding* (*coreset*) e conjunto completo?
+2. **PQ2 (Transferência entre arquiteturas):** conjuntos destilados com `ConvNet-3` generalizam para arquiteturas mais profundas (`VGG-11` e `ResNet-18`, todas com `InstanceNorm2d`)?
+3. **PQ3 (Viabilidade em 6 GB de VRAM):** quais os limites de memória, tempo *offline* e disco do Emparelhamento de Trajetórias (MTT) frente ao DC em uma placa de 6 GB?
 
----
-
-## Estrutura do Repositório
+## Estrutura do repositório
 
 ```text
 .
@@ -55,41 +50,38 @@ A pesquisa responde a três perguntas centrais sobre o *dataset* **CIFAR-10**:
     └── results/              # CSVs consolidados, conjuntos destilados (.pt), matrizes e figuras
 ```
 
----
+## Resumo dos resultados
 
-## Resumo dos Resultados (CIFAR-10, GPU de 6 GB)
+Todos os testes rodam no perfil completo (`K = 1000`, `batch_real = 256`, N = 30 execuções por cenário no CIFAR-10). O nível `IPC = 100` ainda está em execução.
 
-Todos os experimentos utilizam o perfil completo (`K = 1000`, `batch_real = 256`, $N = 30$ execuções por cenário). O nível `IPC = 100` está em execução.
-
-| Cenário (`ConvNet-3` nativa) | Seleção Aleatória | *Herding* (*Coreset*) | **DC (Gradientes)** | VRAM Treino (DC) | *Speedup* vs. Completo |
+| Cenário (`ConvNet-3` nativa) | Seleção aleatória | *Herding* (*coreset*) | DC (gradientes) | VRAM treino (DC) | *Speedup* vs. completo |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **IPC 1** (0,02% dos dados) | 15,52 ± 1,44% | 21,10 ± 0,97% | **27,98 ± 0,56%** | 25,6 MB | 1.359× |
-| **IPC 10** (0,20% dos dados) | 26,52 ± 0,64% | 34,26 ± 0,85% | **44,49 ± 0,56%** | 204,9 MB | 170× |
-| **IPC 50** (1,00% dos dados) | 43,98 ± 0,49% | 48,90 ± 0,57% | **53,76 ± 0,51%** | 518,9 MB | 33,6× |
-| **IPC 100** (2,00% dos dados) | *em curso* | *em curso* | *em curso* | — | — |
-| **Conjunto Completo** (50k) | — | — | **81,25 ± 0,04%** | 518,9 MB | 1,0× |
+| IPC 1 (0,02% dos dados) | 15,52 ± 1,44% | 21,10 ± 0,97% | **27,98 ± 0,56%** | 25,6 MB | 1.359× |
+| IPC 10 (0,20% dos dados) | 26,52 ± 0,64% | 34,26 ± 0,85% | **44,49 ± 0,56%** | 204,9 MB | 170× |
+| IPC 50 (1,00% dos dados) | 43,98 ± 0,49% | 48,90 ± 0,57% | **53,76 ± 0,51%** | 518,9 MB | 33,6× |
+| IPC 100 (2,00% dos dados) | *em curso* | *em curso* | *em curso* | — | — |
+| Conjunto completo (50k) | — | — | **81,25 ± 0,04%** | 518,9 MB | 1,0× |
 
-- **Significância estatística:** todas as 18 comparações pareadas em `IPC ∈ {1, 10, 50}` são significativas ($\alpha = 0{,}01$; na `ConvNet-3`, $p = 3{,}0 \times 10^{-11}$ e Delta de Cliff $= +1{,}000$).
-- **Transferência entre arquiteturas (PQ2):** em `IPC 50`, o DC cai abaixo do *Herding* na `VGG-11` (`29,11%` vs. `31,45%`) e na `ResNet-18` (`20,21%` vs. `26,80%`).
-- **Estresse de 6 GB — MTT vs. DC (PQ3):** o MTT exigiu **17,65 horas de GPU** e **12,20 GB em disco** para pré-computar 200 trajetórias de especialistas e sofreu **CUDA OOM em 15 de 24 cenários**, enquanto o DC operou abaixo de **1,85 GB de VRAM** sem disco auxiliar.
+As 18 comparações pareadas concluídas em `IPC ∈ {1, 10, 50}` são estatisticamente significativas (α = 0,01; na `ConvNet-3`, p = 3,0 × 10⁻¹¹ e Delta de Cliff = +1,000). Na transferência entre arquiteturas, o ganho do DC cai conforme o IPC sobe e fica atrás do *Herding* em IPC 50 na `VGG-11` (29,11% vs. 31,45%) e na `ResNet-18` (20,21% vs. 26,80%).
 
----
+No teste de estresse em 6 GB, o MTT exigiu 17,65 horas de GPU e 12,20 GB em disco para pré-computar 200 trajetórias de especialistas e sofreu CUDA Out of Memory em 15 de 24 cenários. O DC permaneceu abaixo de 1,85 GB de VRAM em todos os níveis concluídos, sem armazenamento auxiliar.
 
-## Reprodução dos Experimentos
+## Reprodução dos experimentos
 
 ### 1. Ambiente Python (`uv`)
+
 ```bash
 cd experimentos
 uv sync
 .venv/bin/python scripts/check_env.py
 ```
 
-### 2. Execução do *Pipeline* Completo (`--profile full`: `K = 1000`, `batch_real = 256`)
+### 2. Execução do pipeline completo (`K = 1000`, `batch_real = 256`)
 
-A execução pode ser gerenciada em segundo plano pelo CLI `./tcc` (com *checkpoints* atômicos, pausa limpa e telemetria de GPU/CPU/ETA) ou diretamente pelo orquestrador:
+O CLI `./tcc` gerencia a execução em segundo plano com checkpoints atômicos, pausa limpa e leitura de GPU, CPU e tempo restante. Também é possível chamar o orquestrador diretamente:
 
 ```bash
-# Via CLI de gerenciamento (na raiz do repositório)
+# Via CLI (na raiz do repositório)
 ./tcc start                # Inicia ou retoma a execução com checkpoints automáticos
 ./tcc stts                 # Exibe telemetria de hardware, progresso por IPC e ETA
 ./tcc pause                # Pausa limpa salvando o checkpoint da iteração atual
@@ -101,37 +93,27 @@ cd experimentos
 .venv/bin/python scripts/run_phase3.py --profile full --ipcs 10
 ```
 
-### 3. Figuras e Monografia (PDF e Compilação LaTeX)
-- **Download da última versão compilada:** [DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf (Release `latest`)](https://github.com/zecarioco/low-resource-dataset-distillation/releases/latest/download/DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf) — atualizado automaticamente via GitHub Actions a cada alteração em `monografia/`.
+### 3. Figuras e PDF do TCC
 
-Para regerar as figuras vetoriais a partir dos CSVs e compilar localmente:
+A versão compilada mais recente do PDF fica disponível na release `latest`: [DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf](https://github.com/zecarioco/low-resource-dataset-distillation/releases/latest/download/DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf), atualizada pelo GitHub Actions a cada alteração em `monografia/`.
+
+Para gerar novamente as figuras vetoriais a partir dos CSVs e compilar localmente:
+
 ```bash
 experimentos/.venv/bin/python monografia/gerar_figuras.py
 cd monografia
 latexmk -pdf utfpr-tcc.tex
 ```
 
----
+## Referências e implementações oficiais
 
-## Referências e Implementações Oficiais
+O código deste repositório reimplementa os algoritmos em PyTorch moderno com medição de VRAM e tempo e checkpoints resumíveis para GPUs de 6 GB, com base nos trabalhos e repositórios abaixo:
 
-Este repositório contém uma **reimplementação independente em PyTorch moderno** dos algoritmos avaliados, adaptada com medição rigorosa de VRAM/tempo e *checkpoints* resumíveis para GPUs de 6 GB. Os métodos avaliados baseiam-se diretamente nos trabalhos e repositórios oficiais abaixo:
-
-- **Dataset Condensation with Gradient Matching (DC):**
-  Bo Zhao, Konda Reddy Mopuri e Hakan Bilen (ICLR 2021).
-  Artigo: [arXiv:2006.05929](https://arxiv.org/abs/2006.05929) | Repositório oficial: [`VICO-UoE/DatasetCondensation`](https://github.com/VICO-UoE/DatasetCondensation)
-- **Dataset Distillation by Matching Training Trajectories (MTT):**
-  George Cazenavette, Tongzhou Wang, Antonio Torralba, Alexei A. Efros e Jun-Yan Zhu (CVPR 2022).
-  Artigo: [arXiv:2203.11932](https://arxiv.org/abs/2203.11932) | Repositório oficial: [`GeorgeCazenavette/mtt-distillation`](https://github.com/GeorgeCazenavette/mtt-distillation)
-- **Dataset Distillation (DD — Formulação Original):**
-  Tongzhou Wang, Jun-Yan Zhu, Antonio Torralba e Alexei A. Efros (2018).
-  Artigo: [arXiv:1811.10959](https://arxiv.org/abs/1811.10959) | Repositório oficial: [`SsnL/dataset-distillation`](https://github.com/SsnL/dataset-distillation)
-- **Soft-Label Dataset Distillation (SLDD):**
-  Ilia Sucholutsky e Matthias Schonlau (IJCNN 2021).
-  Artigo: [arXiv:1910.02551](https://arxiv.org/abs/1910.02551)
-
----
+- **Dataset Condensation with Gradient Matching (DC):** Bo Zhao, Konda Reddy Mopuri e Hakan Bilen (ICLR 2021). [arXiv:2006.05929](https://arxiv.org/abs/2006.05929) | [`VICO-UoE/DatasetCondensation`](https://github.com/VICO-UoE/DatasetCondensation)
+- **Dataset Distillation by Matching Training Trajectories (MTT):** George Cazenavette, Tongzhou Wang, Antonio Torralba, Alexei A. Efros e Jun-Yan Zhu (CVPR 2022). [arXiv:2203.11932](https://arxiv.org/abs/2203.11932) | [`GeorgeCazenavette/mtt-distillation`](https://github.com/GeorgeCazenavette/mtt-distillation)
+- **Dataset Distillation (DD):** Tongzhou Wang, Jun-Yan Zhu, Antonio Torralba e Alexei A. Efros (2018). [arXiv:1811.10959](https://arxiv.org/abs/1811.10959) | [`SsnL/dataset-distillation`](https://github.com/SsnL/dataset-distillation)
+- **Soft-Label Dataset Distillation (SLDD):** Ilia Sucholutsky e Matthias Schonlau (IJCNN 2021). [arXiv:1910.02551](https://arxiv.org/abs/1910.02551)
 
 ## Licença
 
-Código-fonte sob licença **[MIT](LICENSE)**. Texto da monografia sob **CC BY-SA 4.0**.
+Código-fonte sob licença [MIT](LICENSE). Texto do TCC sob CC BY-SA 4.0.
