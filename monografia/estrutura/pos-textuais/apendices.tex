@@ -6,12 +6,50 @@
 \chapter{Repositório de Código e Reprodutibilidade}
 \label{chap:apendiceA}
 
-Todo o código-fonte desenvolvido para a síntese dos conjuntos destilados, seleção de \textit{baselines} (\textit{Random} e \textit{Herding}), avaliação \textit{cross-architecture}, teste de estresse do MTT, testes estatísticos e geração dos gráficos apresentados nesta monografia será disponibilizado em repositório público no GitHub (link a inserir após publicação do repositório), acompanhado do arquivo de dependências e das sementes utilizadas em cada execução.
+Todo o código-fonte desenvolvido neste Trabalho de Conclusão de Curso, incluindo a reimplementação em PyTorch do algoritmo DC, os \textit{baselines} (\textit{Random} e \textit{Herding}), a avaliação \textit{cross-architecture}, o teste de estresse do MTT, os testes estatísticos, os registros CSV e o texto-fonte em LaTeX, está disponível publicamente em:
+
+\begin{center}
+\url{https://github.com/zecarioco/low-resource-dataset-distillation}
+\end{center}
+
+As dependências Python são fixadas via gerenciador \texttt{uv} (\texttt{experimentos/pyproject.toml} e \texttt{experimentos/uv.lock}), com semente determinística fixa em Python, NumPy, PyTorch e cuDNN (\texttt{torch.backends.cudnn.deterministic = True}). Os módulos principais organizam-se em \texttt{experimentos/src/}:
+\begin{itemize}
+    \item \texttt{data.py} e \texttt{models.py}: carregamento normalizado do CIFAR-10 e definições das arquiteturas \textit{ConvNet-3}, \textit{VGG-11} e \textit{ResNet-18} (adaptadas para $32 \times 32$ com normalização por instância).
+    \item \texttt{losses.py} e \texttt{synthesize\_dc.py}: distância do cosseno por nó de saída e síntese DC com salvamento atômico de \textit{checkpoints} resumíveis.
+    \item \texttt{baselines.py}, \texttt{evaluate.py} e \texttt{stress\_mtt.py}: seleção aleatória, \textit{Herding}, avaliação padronizada com telemetria CUDA e matriz de estresse do MTT.
+    \item \texttt{analyze.py} e \texttt{monografia/gerar\_figuras.py}: testes de Wilcoxon, Mann-Whitney U, Delta de Cliff e geração das figuras vetoriais em 300 DPI.
+    \item \texttt{tcc} e \texttt{experimentos/scripts/tcc\_manager.py}: utilitário de linha de comando para iniciar, pausar graciosamente (preservando o estado exato da iteração) e monitorar telemetria de GPU/CPU/RAM.
+\end{itemize}
+
+Para reproduzir os experimentos localmente em ambiente Linux com GPU NVIDIA:
+\begin{verbatim}
+cd experimentos && uv sync
+.venv/bin/python scripts/check_env.py
+cd .. && ./tcc start
+\end{verbatim}
 
 \chapter{Protocolo Detalhado de Hiperparâmetros}
 \label{chap:apendiceB}
 
-% [A COMPLETAR APÓS FASE EXPERIMENTAL]
-% Incluir a listagem completa de hiperparâmetros de síntese (DC e MTT) e de treinamento de avaliação (número de épocas, batch size, scheduler, learning rate, weight decay e sementes).
+O Quadro~\ref{qua:hiperparametros} consolida os hiperparâmetros fixos adotados em todas as etapas de síntese, seleção, avaliação e teste de estresse.
+
+\begin{quadro}[!htb]
+    \centering
+    \caption{Hiperparâmetros adotados nas etapas experimentais (perfil \texttt{full}).\label{qua:hiperparametros}}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{lX}
+        \toprule
+        \textbf{Etapa} & \textbf{Configuração} \\
+        \midrule
+        Pré-processamento & CIFAR-10 ($32 \times 32$, RGB); normalização por canal com média $(0{,}4914; 0{,}4822; 0{,}4465)$ e desvio padrão $(0{,}2470; 0{,}2435; 0{,}2616)$ do treino; sem \textit{data augmentation}. \\
+        Síntese DC & $K = 1000$ iterações externas; \textit{batch} real $= 256$ por classe; inicialização das imagens sintéticas por ruído gaussiano $\mathcal{N}(0, 1)$; SGD nas imagens ($\eta_{\mathcal{S}} = 0{,}1$, momento $0{,}5$); SGD na rede ($\eta_\theta = 0{,}01$, momento $0{,}9$, \textit{weight decay} $5 \times 10^{-4}$); pares $(T, \varsigma_\theta)$: $(1,1)$ em IPC 1, $(10,50)$ em IPC 10, $(50,10)$ em IPC 50 e $(100,5)$ em IPC 100. \\
+        Extrator \textit{Herding} & \textit{ConvNet-3} treinada por 30 épocas no CIFAR-10 completo ($\eta = 0{,}01$, \textit{batch} $= 256$); seleção gulosa no espaço de características da penúltima camada (2.048 dimensões). \\
+        Avaliação (IPC 1--100) & Treino do zero por 300 épocas; SGD ($\eta = 0{,}01$ com decaimento por $0{,}1$ na época 151, momento $0{,}9$, \textit{weight decay} $5 \times 10^{-4}$); \textit{batch} $= \min(256, |\mathcal{S}|)$; 3 sementes de síntese ($\{0, 1, 2\}$) $\times$ 10 sementes de avaliação ($1000 \cdot s + e$, $e \in \{0..9\}$). \\
+        Avaliação (\textit{Whole}) & Treino do zero sobre 50.000 imagens por 100 épocas; SGD ($\eta = 0{,}01$ com decaimento na época 51, \textit{batch} $= 256$); 3 sementes independentes ($\{0, 1, 2\}$) por arquitetura. \\
+        Estresse MTT (Bloco 3) & 3 redes especialistas (\textit{ConvNet-3}, 50 épocas cada, \textit{checkpoint} por época); unrolling de $N \in \{10, 20, 30, 50\}$ passos com grafo de segunda ordem (\texttt{torch.func.functional\_call}) em modo \textit{full-batch} ($10 \times \text{IPC}$) e \textit{mini-batch} $= 64$. \\
+        \bottomrule
+    \end{tabularx}
+    \fonte{Elaborado pelo autor.}
+\end{quadro}
 
 \end{apendicesenv}

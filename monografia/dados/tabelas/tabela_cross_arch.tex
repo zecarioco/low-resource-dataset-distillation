@@ -1,17 +1,30 @@
 \begin{table}[!htb]
     \centering
-    \caption{Generalização \textit{cross-architecture} dos dados destilados com \textit{ConvNet-3} no CIFAR-10 (acurácia Top-1 \%, média $\pm$ desvio padrão).\label{tab:cross_arch}}
-    \begin{tabularx}{\textwidth}{ccXXX}
+    \caption{Generalização \textit{cross-architecture} dos conjuntos destilados com \textit{ConvNet-3} no CIFAR-10 (acurácia Top-1 \%, média $\pm$ desvio padrão sobre $N = 30$; \textit{Whole}: $N = 3$).\label{tab:cross_arch}}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{clXXX}
         \toprule
-        \textbf{IPC} & \textbf{Método} & \textbf{ConvNet-3 (\%)} & \textbf{ResNet-18 (\%)} & \textbf{VGG-11 (\%)} \\
+        \textbf{IPC} & \textbf{Método} & \textbf{ConvNet-3 (\%)} & \textbf{VGG-11 (\%)} & \textbf{ResNet-18 (\%)} \\
         \midrule
-        1   & DC / Random / Herding & --- & --- & --- \\
-        10  & DC / Random / Herding & --- & --- & --- \\
-        50  & DC / Random / Herding & --- & --- & --- \\
-        100 & DC / Random / Herding & --- & --- & --- \\
+        \multirow{3}{*}{1}
+            & Random  & 15,52 $\pm$ 1,44 & 15,45 $\pm$ 1,05 & 14,09 $\pm$ 1,41 \\
+            & Herding & 21,10 $\pm$ 0,97 & 20,32 $\pm$ 0,85 & \textbf{19,09 $\pm$ 0,95} \\
+            & DC      & \textbf{27,98 $\pm$ 0,56} & \textbf{26,02 $\pm$ 0,76} & 18,06 $\pm$ 0,99 \\
         \midrule
-        5.000 & Dataset Completo & --- & --- & --- \\
+        \multirow{3}{*}{10}
+            & Random  & 26,52 $\pm$ 0,64 & 20,05 $\pm$ 1,08 & 19,26 $\pm$ 1,04 \\
+            & Herding & 34,26 $\pm$ 0,85 & 22,77 $\pm$ 0,83 & \textbf{20,70 $\pm$ 0,77} \\
+            & DC      & \textbf{44,49 $\pm$ 0,56} & \textbf{23,56 $\pm$ 0,93} & 17,00 $\pm$ 0,83 \\
+        \midrule
+        \multirow{3}{*}{50}
+            & Random  & 43,98 $\pm$ 0,49 & 30,59 $\pm$ 0,95 & \textbf{26,82 $\pm$ 0,76} \\
+            & Herding & 48,90 $\pm$ 0,57 & \textbf{31,45 $\pm$ 0,80} & 26,80 $\pm$ 0,60 \\
+            & DC      & \textbf{53,76 $\pm$ 0,51} & 29,11 $\pm$ 0,92 & 20,21 $\pm$ 0,79 \\
+        \midrule
+        100 & Random / Herding / DC & \textit{[em curso]} & \textit{[em curso]} & \textit{[em curso]} \\
+        \midrule
+        5.000 & Dataset Completo & 81,25 $\pm$ 0,04 & 82,29 $\pm$ 0,13 & 82,59 $\pm$ 0,43 \\
         \bottomrule
     \end{tabularx}
-    \fonte{Elaborada pelo autor (valores a preencher após a execução dos experimentos).}
+    \fonte{Elaborada pelo autor com base nos experimentos do Bloco 2.}
 \end{table}

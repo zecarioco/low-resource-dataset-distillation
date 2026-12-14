@@ -1,13 +1,24 @@
 \begin{table}[!htb]
     \centering
-    \caption{Teste de estresse em baixo recurso (RTX 4050, 6 GB VRAM): comparação de recursos entre DC e MTT no CIFAR-10.\label{tab:mtt_vs_dc}}
-    \begin{tabularx}{\textwidth}{lXXXXX}
+    \caption{Teste de estresse em 6 GB de VRAM (RTX 4050 Laptop, 5.771 MiB utilizáveis): comparação entre DC e MTT no CIFAR-10.\label{tab:mtt_vs_dc}}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{lcXXXX}
         \toprule
-        \textbf{Método} & \textbf{IPC} & \textbf{Pico VRAM Síntese (MB)} & \textbf{Disco Auxiliar (MB)} & \textbf{Pré-proc. / Síntese (min)} & \textbf{Status (6 GB)} \\
+        \textbf{Método / Configuração} & \textbf{IPC} & \textbf{Pico VRAM Aloc. (MB)} & \textbf{Disco Auxiliar} & \textbf{Custo Síntese / Pré-proc.} & \textbf{Status (6 GB)} \\
         \midrule
-        DC  & 1 / 10 / 50 / 100 & --- & 0 & --- & --- \\
-        MTT & 1 / 10 / 50 / 100 & --- & --- & --- & --- \\
+        DC ($K=1000$, $T=1$)   & 1   & 565,3  & 0 MB & 6,2 min (AC) & OK \\
+        DC ($K=1000$, $T=10$)  & 10  & 808,4  & 0 MB & 157,9 min & OK \\
+        DC ($K=1000$, $T=50$)  & 50  & 1.833,5 & 0 MB & 737,9 min & OK \\
+        \midrule
+        MTT \textit{full-batch} ($N=10\text{--}50$) & 1   & 330,3 -- 1.550,8 & 12,20 GB* & 17,65 h* (\textit{experts}) & OK \\
+        MTT \textit{full-batch} ($N=10$)            & 10  & 2.998,7 & 12,20 GB* & 17,65 h* (\textit{experts}) & OK \\
+        MTT \textit{full-batch} ($N \in \{20,30,50\}$) & 10 & $> 5.493$ & 12,20 GB* & 17,65 h* (\textit{experts}) & \textbf{CUDA OOM} \\
+        MTT \textit{full-batch} ($N \in \{10..50\}$)   & 50  & $> 5.448$ & 12,20 GB* & 17,65 h* (\textit{experts}) & \textbf{CUDA OOM} \\
+        MTT \textit{full-batch} ($N \in \{10..50\}$)   & 100 & $> 5.017$ & 12,20 GB* & 17,65 h* (\textit{experts}) & \textbf{CUDA OOM} \\
+        \midrule
+        MTT \textit{mini-batch}=64 ($N=10 / 20$) & 50 / 100 & 1.948 -- 3.795 & 12,20 GB* & 17,65 h* (\textit{experts}) & OK (restrito) \\
+        MTT \textit{mini-batch}=64 ($N=30 / 50$) & 50 / 100 & $> 5.558$ & 12,20 GB* & 17,65 h* (\textit{experts}) & \textbf{CUDA OOM} \\
         \bottomrule
     \end{tabularx}
-    \fonte{Elaborada pelo autor (valores a preencher após a execução dos experimentos).}
+    \fonte{Elaborada pelo autor. *Projeção para 200 trajetórias especialistas a partir de 3 execuções medidas (5,30 min e 62,44 MB por especialista).}
 \end{table}

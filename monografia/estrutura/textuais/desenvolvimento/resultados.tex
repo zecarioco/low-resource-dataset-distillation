@@ -3,49 +3,125 @@
 \chapter{ANÁLISE E DISCUSSÃO DOS RESULTADOS}
 \label{chap:resultados}
 
-Este capítulo apresenta os resultados dos três blocos experimentais descritos no Capítulo~\ref{chap:metodologia}, todos executados na GPU NVIDIA GeForce RTX 4050 Laptop (6 GB VRAM). As seções cobrem a curva de acurácia por IPC (Seção~\ref{sec:resBloco1}), os testes estatísticos e a dispersão entre sementes (Seção~\ref{sec:resEstatistica}), a transferência entre arquiteturas (Seção~\ref{sec:resCrossArch}), o custo de tempo e VRAM (Seção~\ref{sec:resEficiencia}), o teste de estresse frente ao MTT (Seção~\ref{sec:resMTT}) e a inspeção qualitativa das imagens destiladas e erros por classe (Seção~\ref{sec:resQualitativa}).
+Este capítulo apresenta os resultados dos três blocos experimentais descritos no Capítulo~\ref{chap:metodologia}, todos executados na GPU NVIDIA GeForce RTX 4050 Laptop (6 GB VRAM). As seções cobrem a curva de acurácia por IPC (Seção~\ref{sec:resBloco1}), os testes estatísticos e a dispersão entre sementes (Seção~\ref{sec:resEstatistica}), a transferência entre arquiteturas (Seção~\ref{sec:resCrossArch}), o custo de tempo e VRAM (Seção~\ref{sec:resEficiencia}), o teste de estresse frente ao MTT (Seção~\ref{sec:resMTT}) e a inspeção qualitativa das imagens destiladas e erros por classe (Seção~\ref{sec:resQualitativa}). Os resultados dos níveis $\text{IPC} \in \{1, 10, 50\}$, do conjunto completo e de todo o Bloco 3 já estão fechados; o ponto $\text{IPC} = 100$ segue em execução e será incorporado às tabelas ao término da síntese.
 
 \section{DESEMPENHO PREDITIVO E CURVA DE SATURAÇÃO POR IPC}
 \label{sec:resBloco1}
 
-% [A PREENCHER APÓS EXECUÇÃO DO BLOCO 1]
-% Discutir a evolução da acurácia Top-1 de DC vs. Random vs. Herding vs. Whole Dataset nos cenários IPC 1, 10, 50 e 100, identificando o salto inicial (IPC 1 -> 10), o sweet spot (IPC 50) e retornos decrescentes em IPC 100.
+A Tabela~\ref{tab:bloco1} reúne a acurácia Top-1 média sobre $N = 30$ avaliações independentes na arquitetura nativa (\textit{ConvNet-3}), junto com o tempo de treinamento por rede e o pico de VRAM alocada. Em todos os níveis de compressão concluídos, o DC superou tanto a seleção aleatória quanto o \textit{Herding} com folga.
 
 \input{dados/tabelas/tabela_bloco1}
 
-% [FIGURA FUTURA: Gráfico de linha Acurácia Top-1 (%) vs. IPC para DC, Herding, Random e linha horizontal do Whole Dataset.]
+Os valores medidos na RTX 4050 reproduzem com precisão os resultados publicados por \citeonline{zhao2021dataset} na Tabela~1 do artigo original (que utiliza uma GTX 1080-Ti de 11 GB). Em $\text{IPC} = 1$, o DC alcançou 27,98\% $\pm$ 0,56\% contra 28,3\% $\pm$ 0,5\% do artigo; em $\text{IPC} = 10$, atingiu 44,49\% $\pm$ 0,56\% contra 44,9\% $\pm$ 0,5\%; e em $\text{IPC} = 50$, chegou a 53,76\% $\pm$ 0,51\% contra 53,9\% $\pm$ 0,5\%. A diferença máxima ficou abaixo de 0,4 ponto percentual, confirmando que a reimplementação em PyTorch reproduz fielmente o protocolo original.
+
+Dois padrões ficam claros na curva de compressão (painel esquerdo da Figura~\ref{fig:acc_all_archs}). O primeiro é o salto acentuado entre $\text{IPC} = 1$ e $\text{IPC} = 10$: passar de 10 para 100 imagens totais (0,20\% do CIFAR-10) eleva a acurácia do DC em 16,51 pontos percentuais (de 27,98\% para 44,49\%). Nesse ponto, o DC com apenas 100 imagens sintéticas já ultrapassa a seleção aleatória com 500 imagens reais ($\text{IPC} = 50$, 43,98\%). O segundo padrão é a desaceleração marginal ao multiplicar o conjunto novamente por cinco, de $\text{IPC} = 10$ para $\text{IPC} = 50$ (1,00\% dos dados): o ganho cai para 9,27 pontos percentuais (53,76\%), e a margem sobre o \textit{Herding} encolhe de 10,24 p.p. em $\text{IPC} = 10$ para 4,86 p.p. em $\text{IPC} = 50$. Em 1\% do volume original, o DC recupera 66,2\% da acurácia obtida no conjunto completo (81,25\%).
+
+\begin{figure}[!htb]
+    \centering
+    \caption{Acurácia Top-1 média ($\pm$ desvio padrão, $N = 30$) por nível de IPC nas três arquiteturas avaliadas, comparada à referência do conjunto completo.\label{fig:acc_all_archs}}
+    \includegraphics[width=\textwidth]{dados/figuras/acc_vs_ipc_all_archs.pdf}
+    \fonte{Elaborada pelo autor.}
+\end{figure}
+
+O comportamento do F1-Macro acompanhou de perto a acurácia Top-1 na \textit{ConvNet-3} (27,55\% em $\text{IPC} = 1$, 44,27\% em $\text{IPC} = 10$, 53,45\% em $\text{IPC} = 50$ e 81,23\% no \textit{Whole Dataset}), indicando ausência de colapso de predição em classes majoritárias.
 
 \section{ANÁLISE ESTATÍSTICA E ESTABILIDADE ENTRE EXECUÇÕES}
 \label{sec:resEstatistica}
 
-% [A PREENCHER APÓS FASE 4]
-% Inserir boxplots das N=30 execuções por cenário e tabela de p-valores (Wilcoxon / Mann-Whitney U) + Delta de Cliff comparando DC vs. Random, DC vs. Herding e transições entre IPCs.
+Além da média mais alta na \textit{ConvNet-3}, o DC exibiu menor dispersão entre sementes do que os métodos de seleção. Em $\text{IPC} = 1$, o desvio padrão do DC foi de 0,56 p.p., contra 0,97 p.p. no \textit{Herding} e 1,44 p.p. na seleção aleatória. Quando uma classe depende de apenas uma imagem real, a escolha aleatória pode cair em um exemplo atípico e derrubar o treinamento; o protótipo sintético gerado pelo emparelhamento de gradientes reduz essa sensibilidade. A Figura~\ref{fig:boxplot_c3} mostra a separação completa dos intervalos interquartis nos três níveis de IPC.
+
+\begin{figure}[!htb]
+    \centering
+    \caption{Distribuição da acurácia Top-1 sobre $N = 30$ execuções independentes por método e IPC na arquitetura \textit{ConvNet-3}.\label{fig:boxplot_c3}}
+    \includegraphics[width=0.92\textwidth]{dados/figuras/boxplot_convnet3.pdf}
+    \fonte{Elaborada pelo autor.}
+\end{figure}
+
+A Tabela~\ref{tab:estatistica} resume os testes de Mann-Whitney U e o tamanho de efeito pelo Delta de Cliff para todas as 18 combinações concluídas de arquitetura, IPC e linha de base. Em todas elas, a diferença entre DC e os \textit{baselines} atingiu significância estatística para $\alpha = 0{,}01$ (com resultados concordantes no teste pareado de Wilcoxon). Na \textit{ConvNet-3}, o Delta de Cliff atingiu $+1{,}000$ em todos os seis contrastes: todas as 30 execuções do DC superaram todas as 30 execuções de \textit{Random} e \textit{Herding}, sem qualquer sobreposição entre as distribuições.
+
+\input{dados/tabelas/tabela_estatistica}
 
 \section{GENERALIZAÇÃO \textit{CROSS-ARCHITECTURE}}
 \label{sec:resCrossArch}
 
-% [A PREENCHER APÓS EXECUÇÃO DO BLOCO 2]
-% Analisar a transferência dos dados condensados via ConvNet-3 para ResNet-18 e VGG-11, respondendo à PQ2.
+A Tabela~\ref{tab:cross_arch} e os painéis central e direito da Figura~\ref{fig:acc_all_archs} mostram o que acontece quando os conjuntos sintetizados exclusivamente com a \textit{ConvNet-3} treinam do zero arquiteturas mais profundas (\textit{VGG-11} e \textit{ResNet-18}). Enquanto no conjunto completo as três arquiteturas alcançam desempenho semelhante e ligeiramente crescente com a profundidade (81,25\% na \textit{ConvNet-3}, 82,29\% na \textit{VGG-11} e 82,59\% na \textit{ResNet-18}), a transferência a partir de dados destilados pelo DC clássico degradou conforme o nível de IPC aumentou.
 
 \input{dados/tabelas/tabela_cross_arch}
+
+Na \textit{VGG-11}, o DC ainda venceu os dois métodos de seleção em $\text{IPC} = 1$ (26,02\% contra 20,32\% do \textit{Herding} e 15,45\% do \textit{Random}, com $\delta = +1{,}000$) e manteve pequena vantagem em $\text{IPC} = 10$ (23,56\% contra 22,77\% do \textit{Herding}, $p = 2{,}1 \times 10^{-3}$, efeito médio $\delta = +0{,}463$). Note-se, contudo, que a acurácia do DC na \textit{VGG-11} caiu de $\text{IPC} = 1$ para $\text{IPC} = 10$. Em $\text{IPC} = 50$, a ordem se inverteu: o DC obteve 29,11\%, ficando abaixo da seleção aleatória (30,59\%, $\delta = -0{,}763$) e do \textit{Herding} (31,45\%, $\delta = -0{,}948$).
+
+Na \textit{ResNet-18}, a perda de transferibilidade apareceu já em $\text{IPC} = 1$: o DC bateu o \textit{Random} (18,06\% vs. 14,09\%), mas perdeu para o \textit{Herding} (19,09\%, $\delta = -0{,}560$). Em $\text{IPC} = 10$ e $\text{IPC} = 50$, o DC ficou abaixo até da seleção aleatória (17,00\% vs. 19,26\% em $\text{IPC} = 10$; 20,21\% vs. 26,82\% em $\text{IPC} = 50$, com $\delta = -1{,}000$).
+
+Esse comportamento responde diretamente à PQ2 e expõe um limite estrutural do DC clássico sem aumento de dados diferenciável (DSA). Quando o horizonte interno de emparelhamento cresce ($T = 1 \rightarrow 10 \rightarrow 50$), os pixels sintéticos ajustam-se com cada vez mais especificidade aos filtros rasos da \textit{ConvNet-3}. Na arquitetura nativa isso eleva a acurácia de 27,98\% para 53,76\%, mas gera padrões de alta frequência que não se alinham aos blocos residuais e conexões de atalho da \textit{ResNet-18} nem à profundidade da \textit{VGG-11}. Em cenários nos quais a arquitetura de produção difere da arquitetura de síntese, um \textit{coreset} simples como o \textit{Herding} oferece transferência mais segura do que o DC puro em IPCs maiores.
 
 \section{EFICIÊNCIA COMPUTACIONAL: TEMPO DE CONVERGÊNCIA E VRAM}
 \label{sec:resEficiencia}
 
-% [A PREENCHER APÓS EXECUÇÃO DOS BLOCOS 1 E 2]
-% Separar claramente o tempo único de síntese do tempo de treinamento (speedup frente ao Whole Dataset) e analisar o pico de VRAM alocada/reservada nos 6 GB disponíveis.
+Separar o custo único de síntese do custo recorrente de treinamento é indispensável para avaliar a utilidade prática da destilação em baixo recurso. A Figura~\ref{fig:eficiencia_tempo_vram} apresenta os dois tempos em escala logarítmica e a pegada de VRAM frente ao limite físico da RTX 4050.
+
+\begin{figure}[!htb]
+    \centering
+    \caption{Eficiência computacional na RTX 4050 (6 GB): (a) tempo de treinamento por execução frente ao custo único de síntese DC; (b) pico de VRAM alocada na síntese e no treinamento.\label{fig:eficiencia_tempo_vram}}
+    \includegraphics[width=\textwidth]{dados/figuras/eficiencia_tempo_vram.pdf}
+    \fonte{Elaborada pelo autor.}
+\end{figure}
+
+No treinamento da \textit{ConvNet-3}, a compressão produziu acelerações diretas expressivas: de 632,0 segundos (10,5 minutos) no conjunto completo para 0,47 s em $\text{IPC} = 1$ (1.359$\times$ mais rápido), 3,72 s em $\text{IPC} = 10$ (170$\times$) e 18,79 s em $\text{IPC} = 50$ (33,6$\times$). O tamanho em disco caiu na mesma proporção, de 177,6 MB (CIFAR-10 completo) para 0,12 MB, 1,17 MB e 5,87 MB, respectivamente. Na memória de vídeo durante o treino da \textit{ConvNet-3}, o pico alocável caiu de 518,9 MB (conjunto completo) para 25,6 MB em $\text{IPC} = 1$ (redução de 95\%) e 204,9 MB em $\text{IPC} = 10$ (redução de 60,5\%), empatando em 518,9 MB em $\text{IPC} = 50$ porque o tamanho de lote de avaliação atinge o teto de 256 imagens.
+
+O contraponto está no tempo de síntese do DC na RTX 4050 (60 W de TDP e barramento de 96 bits):
+\begin{itemize}
+    \item Em $\text{IPC} = 1$ ($T = 1$), cada semente levou 6,2 minutos na tomada (372--373 s; a primeira semente, executada inicialmente na bateria a 35 W, levou 7,4 min), consumindo 565,3 MB de VRAM alocada.
+    \item Em $\text{IPC} = 10$ ($T = 10$, $\varsigma_\theta = 50$), a síntese consumiu em média 157,9 minutos (2,63 horas, variação inferior a 0,4\% entre as três sementes) e 808,4 MB de VRAM.
+    \item Em $\text{IPC} = 50$ ($T = 50$, $\varsigma_\theta = 10$), o custo subiu para 737,9 minutos (12,30 horas por semente) e 1.833,5 MB de VRAM alocada (2.053 MB reservados).
+\end{itemize}
+
+Essa diferença define um ponto claro de amortização (\textit{break-even}): se o objetivo for treinar uma única rede, treinar diretamente no CIFAR-10 completo (10,5 min) é muito mais rápido e preciso do que destilar. A síntese só se paga quando o conjunto condensado será reutilizado dezenas de vezes, como em busca de hiperparâmetros, seleção de arquitetura ou aprendizado contínuo. Na \textit{ConvNet-3}, a síntese de $\text{IPC} = 1$ se amortiza já no primeiro re-treinamento; a de $\text{IPC} = 10$ exige 16 treinamentos repetidos (2,63 h $\div$ 10,5 min); e a de $\text{IPC} = 50$ demanda 72 treinamentos repetidos (12,30 h $\div$ 10,2 min economizados por treino) para empatar o tempo gasto na destilação. Ainda assim, em todos os casos a VRAM da síntese DC ficou abaixo de 35\% dos 6 GB disponíveis, mostrando que, em GPUs de entrada, o gargalo do DC é temporal e não espacial.
 
 \section{TESTE DE ESTRESSE EM BAIXO RECURSO: DC VS. MTT}
 \label{sec:resMTT}
 
-% [A PREENCHER APÓS EXECUÇÃO DO BLOCO 3]
-% Apresentar evidências empíricas de VRAM, armazenamento de trajetórias especialistas e ocorrência de OOM/limitações do MTT na RTX 4050 (6 GB), respondendo à PQ3.
+O Bloco 3 quantificou as barreiras práticas do método \textit{Matching Training Trajectories} (MTT) \cite{cazenavette2022dataset} frente ao DC na mesma RTX 4050 Laptop (5.771 MiB utilizáveis pelo PyTorch). A Tabela~\ref{tab:mtt_vs_dc} e a Figura~\ref{fig:mtt_vs_dc_vram} consolidam os resultados dos 24 cenários testados e da geração de trajetórias especialistas.
 
 \input{dados/tabelas/tabela_mtt_vs_dc}
+
+O primeiro gargalo do MTT ocorre antes mesmo de iniciar a destilação. Treinar uma única rede especialista (\textit{ConvNet-3}) por 50 épocas no CIFAR-10 e gravar os pesos por época consumiu 317,7 segundos (5,30 minutos) e 62,44 MB em disco. Extrapolando para o protocolo padrão de 200 especialistas descrito por \citeonline{cazenavette2022dataset}, o pré-processamento exigiria 17,65 horas contínuas de GPU e 12,20 GB de armazenamento auxiliar em disco. Em um notebook de 6 GB e disco limitado, apenas essa preparação ultrapassa o custo total de sintetizar uma semente inteira do DC em $\text{IPC} = 50$ (12,30 h e 0 MB auxiliar).
+
+\begin{figure}[!htb]
+    \centering
+    \caption{Teste de estresse do MTT vs. DC na RTX 4050 (6 GB): (a) pico de VRAM e ocorrências de OOM no MTT em modo \textit{full-batch} e \textit{mini-batch}=64; (b) contraste direto com o DC para $N = 20$.\label{fig:mtt_vs_dc_vram}}
+    \includegraphics[width=\textwidth]{dados/figuras/mtt_vs_dc_vram.pdf}
+    \fonte{Elaborada pelo autor.}
+\end{figure}
+
+O segundo gargalo é o limite físico de VRAM durante o desenrolamento de $N$ passos sobre o modelo estudante:
+\begin{itemize}
+    \item \textbf{Modo \textit{full-batch} (padrão do artigo):} em $\text{IPC} = 1$ (10 imagens totais), o MTT executou de $N = 10$ (330,3 MB) até $N = 50$ (1.550,8 MB). Em $\text{IPC} = 10$ (100 imagens), rodou apenas em $N = 10$ (2.998,7 MB) e falhou com \textit{CUDA Out of Memory} (OOM) em $N \in \{20, 30, 50\}$ ao ultrapassar 5.493 MB alocados (5.612 MB reservados). Em $\text{IPC} = 50$ (500 imagens) e $\text{IPC} = 100$ (1.000 imagens), ocorreu OOM em 100\% dos horizontes testados ($N \in \{10, 20, 30, 50\}$).
+    \item \textbf{Mitigação por \textit{mini-batch} sintético ($B = 64$):} limitar o lote sintético a 64 imagens por passo permitiu rodar $\text{IPC} = 50$ e $\text{IPC} = 100$ nos horizontes curtos $N = 10$ ($\approx 1.957$ MB) e $N = 20$ ($\approx 3.786$ MB), mas ainda assim atingiu OOM em $N = 30$ e $N = 50$ ($> 5.558$ MB alocados).
+\end{itemize}
+
+Em síntese, dos 24 cenários avaliados no MTT, 15 terminaram em OOM. Enquanto o artigo original executa o MTT em \textit{clusters} com GPUs de 11 GB a 24 GB (RTX 2080-Ti e RTX 3090), sob 6 GB de VRAM o método torna-se inviável em sua formulação \textit{full-batch} a partir de $\text{IPC} = 10$ com $N \ge 20$. O DC, por emparelhar gradientes passo a passo e por classe, executou todos os cenários testados com pico de 565 MB ($\text{IPC} = 1$) a 1.833 MB ($\text{IPC} = 50$) e sem armazenar trajetórias auxiliares.
 
 \section{ANÁLISE QUALITATIVA E ERROS POR CLASSE}
 \label{sec:resQualitativa}
 
-% [A PREENCHER APÓS EXECUÇÃO DO BLOCO 1]
-% 1) Grade visual das imagens sintéticas geradas pelo DC no CIFAR-10 (IPC 1 "protótipos" vs. amostras de IPC 10 exibindo diversidade de poses/cores), discutindo interpretabilidade e implicações para privacidade (LGPD).
-% 2) Matriz de confusão e acurácia por classe do CIFAR-10 (identificando classes mais resilientes à compressão extrema, como ship/plane/truck, e classes com maior confusão semântica, como cat/dog/bird).
+A Figura~\ref{fig:painel_destiladas} exibe exemplos das imagens sintéticas geradas pelo DC a partir de ruído gaussiano em $\text{IPC} = 1$, $\text{IPC} = 10$ e $\text{IPC} = 50$. Em $\text{IPC} = 1$, cada amostra condensa silhuetas e cores médias da classe (como o fundo azul em \textit{airplane} e \textit{ship}, contornos de veículos em \textit{automobile} e \textit{truck} e tons esverdeados em \textit{frog}). Em $\text{IPC} = 10$ e $\text{IPC} = 50$, o otimizador distribui poses, fundos e padrões distintos entre as imagens da mesma classe, formando protótipos reconhecíveis (cavalos de perfil, faces de gatos e cães, cascos de navios e cabines de caminhões) sobrepostos a texturas de alta frequência.
+
+\begin{figure}[!htb]
+    \centering
+    \caption{Amostras sintéticas geradas pelo DC (semente 0) a partir de ruído aleatório para $\text{IPC} = 1$, $\text{IPC} = 10$ e $\text{IPC} = 50$ nas 10 classes do CIFAR-10.\label{fig:painel_destiladas}}
+    \includegraphics[width=\textwidth]{dados/figuras/painel_destiladas.pdf}
+    \fonte{Elaborada pelo autor.}
+\end{figure}
+
+Do ponto de vista de privacidade e conformidade com a LGPD, as imagens destiladas não reproduzem fotografias individuais do conjunto original: elas combinam gradientes agregados de milhares de exemplos reais. Essa característica favorece o compartilhamento de dados sintéticos em domínios sensíveis, embora a ausência de garantias formais de privacidade diferencial exija cautela em aplicações clínicas ou biométricas.
+
+Para examinar onde ocorrem os erros do classificador treinado sobre dados destilados, a Figura~\ref{fig:cm_dc} mostra a matriz de confusão normalizada do DC em $\text{IPC} = 50$ na \textit{ConvNet-3}. As classes com silhueta geométrica ou fundo mais constante atingiram os maiores acertos: \textit{automobile} (67,9\%), \textit{ship} (65,2\%), \textit{airplane} (63,2\%), \textit{horse} (63,0\%) e \textit{frog} (61,3\%). O mesmo padrão já aparecia em $\text{IPC} = 10$ (\textit{ship} 58,4\%, \textit{horse} 55,3\% e \textit{automobile} 54,7\%).
+
+\begin{figure}[!htb]
+    \centering
+    \caption{Matriz de confusão normalizada (\%) do modelo \textit{ConvNet-3} treinado com DC em $\text{IPC} = 50$ (semente 0, média de 10 execuções sobre as 10.000 imagens de teste do CIFAR-10).\label{fig:cm_dc}}
+    \includegraphics[width=0.84\textwidth]{dados/figuras/cm_dc_convnet3.pdf}
+    \fonte{Elaborada pelo autor.}
+\end{figure}
+
+As maiores dificuldades concentraram-se em animais de textura variada e baixa separação de fundo: \textit{bird} (37,8\%), \textit{cat} (42,4\%), \textit{deer} (42,9\%) e \textit{dog} (44,8\%). As confusões mais frequentes foram semanticamente coerentes: \textit{dog} classificado como \textit{cat} (18,9\%) e \textit{cat} como \textit{dog} (17,3\%), além de \textit{truck} confundido com \textit{automobile} (18,5\%) e \textit{deer} com \textit{frog} (12,2\%). Esses erros mostram que, em resolução $32 \times 32$ e compressão de 99\%, o modelo preserva bem o contraste entre grandes grupos semânticos (veículos vs. animais), mas perde detalhes finos necessários para separar subclasses visualmente próximas.

@@ -3,9 +3,14 @@
 \chapter{METODOLOGIA}
 \label{chap:metodologia}
 
-Este capítulo apresenta o delineamento experimental, o ambiente de \textit{hardware}, o conjunto de dados e os procedimentos algorítmicos e estatísticos usados para responder às perguntas do Capítulo~\ref{chap:introducao}. Os experimentos dividem-se em três blocos: síntese e avaliação principal do Emparelhamento de Gradientes (DC) frente aos \textit{baselines} em quatro níveis de compressão; transferência entre arquiteturas (\textit{cross-architecture}); e teste de estresse comparando o DC ao MTT na mesma GPU de 6 GB.
+Este capítulo apresenta o delineamento experimental, o ambiente de \textit{hardware}, o conjunto de dados e os procedimentos algorítmicos e estatísticos usados para responder às perguntas do Capítulo~\ref{chap:introducao}. Os experimentos dividem-se em três blocos: síntese e avaliação principal do Emparelhamento de Gradientes (DC) frente aos \textit{baselines} em quatro níveis de compressão; transferência entre arquiteturas (\textit{cross-architecture}); e teste de estresse comparando o DC ao MTT na mesma GPU de 6 GB. A Figura~\ref{fig:fluxograma} resume o fluxo completo do estudo.
 
-% [FIGURA FUTURA: Inserir fluxograma do pipeline experimental completo em dados/figuras/fluxograma_metodologia.pdf]
+\begin{figure}[!htb]
+    \centering
+    \caption{Fluxograma do \textit{pipeline} experimental nos três blocos de avaliação e na análise estatística.\label{fig:fluxograma}}
+    \includegraphics[width=\textwidth]{dados/figuras/fluxograma_metodologia.pdf}
+    \fonte{Elaborada pelo autor.}
+\end{figure}
 
 \section{DELINEAMENTO DA PESQUISA E AMBIENTE COMPUTACIONAL}
 \label{sec:delineamento}

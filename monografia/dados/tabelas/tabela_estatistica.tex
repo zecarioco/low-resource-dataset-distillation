@@ -1,0 +1,35 @@
+\begin{table}[!htb]
+    \centering
+    \caption{Testes estatísticos não paramétricos (Mann-Whitney U, Wilcoxon e Delta de Cliff) comparando DC frente a \textit{Random} e \textit{Herding} ($N = 30$ por grupo).\label{tab:estatistica}}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{lclXXXX}
+        \toprule
+        \textbf{Arquitetura} & \textbf{IPC} & \textbf{Comparação} & \textbf{$\Delta$ Média (p.p.)} & \textbf{$p$ (Mann-Whitney)} & \textbf{Delta de Cliff} & \textbf{Efeito} \\
+        \midrule
+        \multirow{6}{*}{ConvNet-3}
+            & 1  & DC vs. Random  & $+12{,}46$ & $3{,}0 \times 10^{-11}$ & $+1{,}000$ & Grande \\
+            & 1  & DC vs. Herding & $+6{,}88$  & $3{,}0 \times 10^{-11}$ & $+1{,}000$ & Grande \\
+            & 10 & DC vs. Random  & $+17{,}97$ & $3{,}0 \times 10^{-11}$ & $+1{,}000$ & Grande \\
+            & 10 & DC vs. Herding & $+10{,}24$ & $3{,}0 \times 10^{-11}$ & $+1{,}000$ & Grande \\
+            & 50 & DC vs. Random  & $+9{,}78$  & $3{,}0 \times 10^{-11}$ & $+1{,}000$ & Grande \\
+            & 50 & DC vs. Herding & $+4{,}86$  & $3{,}0 \times 10^{-11}$ & $+1{,}000$ & Grande \\
+        \midrule
+        \multirow{6}{*}{VGG-11}
+            & 1  & DC vs. Random  & $+10{,}57$ & $3{,}0 \times 10^{-11}$ & $+1{,}000$ & Grande \\
+            & 1  & DC vs. Herding & $+5{,}70$  & $3{,}0 \times 10^{-11}$ & $+1{,}000$ & Grande \\
+            & 10 & DC vs. Random  & $+3{,}51$  & $6{,}7 \times 10^{-11}$ & $+0{,}982$ & Grande \\
+            & 10 & DC vs. Herding & $+0{,}79$  & $2{,}1 \times 10^{-3}$  & $+0{,}463$ & Médio \\
+            & 50 & DC vs. Random  & $-1{,}48$  & $3{,}9 \times 10^{-7}$  & $-0{,}763$ & Grande \\
+            & 50 & DC vs. Herding & $-2{,}34$  & $3{,}0 \times 10^{-10}$ & $-0{,}948$ & Grande \\
+        \midrule
+        \multirow{6}{*}{ResNet-18}
+            & 1  & DC vs. Random  & $+3{,}96$  & $6{,}1 \times 10^{-11}$ & $+0{,}984$ & Grande \\
+            & 1  & DC vs. Herding & $-1{,}04$  & $2{,}0 \times 10^{-4}$  & $-0{,}560$ & Grande \\
+            & 10 & DC vs. Random  & $-2{,}26$  & $5{,}5 \times 10^{-9}$  & $-0{,}878$ & Grande \\
+            & 10 & DC vs. Herding & $-3{,}70$  & $3{,}3 \times 10^{-11}$ & $-0{,}998$ & Grande \\
+            & 50 & DC vs. Random  & $-6{,}61$  & $3{,}0 \times 10^{-11}$ & $-1{,}000$ & Grande \\
+            & 50 & DC vs. Herding & $-6{,}59$  & $3{,}0 \times 10^{-11}$ & $-1{,}000$ & Grande \\
+        \bottomrule
+    \end{tabularx}
+    \fonte{Elaborada pelo autor. Todas as 18 comparações apresentam significância estatística para $\alpha = 0{,}01$ (tanto no teste U de Mann-Whitney quanto no teste de Wilcoxon).}
+\end{table}
