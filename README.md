@@ -2,7 +2,7 @@
 
 **Uma Análise Empírica de Compressão, Transferibilidade e Custo Espaço-Temporal**
 
-Monografia de Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação — FAETI / Universidade Federal de Rondônia, UNIR, Porto Velho, 2026).
+Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação — FAETI / Universidade Federal de Rondônia, UNIR, Porto Velho, 2026).
 
 - **Autor:** José Estevão Marques Rocha
 - **Orientador:** Prof. Lucas Marques da Cunha
