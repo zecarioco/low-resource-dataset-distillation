@@ -24,31 +24,54 @@ A pesquisa responde a três perguntas centrais sobre o *dataset* **CIFAR-10**:
 
 ```text
 .
-├── CITATION.cff          # Metadados de citação e referências estruturadas (CFF 1.2.0)
+├── CITATION.cff              # Metadados de citação e referências estruturadas (CFF 1.2.0)
+├── LICENSE                   # Licença MIT do código-fonte
 ├── README.md
-├── monografia/           # Texto completo da monografia em LaTeX (template abnTeX2 FAETI/UNIR)
-│   ├── utfpr-tcc.tex     # Arquivo principal de compilação
-│   ├── estrutura/        # Capítulos pré-textuais, textuais e pós-textuais
-│   ├── dados/            # Figuras, quadros, tabelas e algoritmos
+├── tcc                       # CLI de controle dos experimentos (start, pause, stts, audit, log)
+├── monografia/               # Texto completo do TCC em LaTeX (template abnTeX2 FAETI/UNIR)
+│   ├── utfpr-tcc.tex         # Arquivo principal de compilação
+│   ├── gerar_figuras.py      # Geração das 7 figuras vetoriais (PDF 300 DPI) a partir dos CSVs
+│   ├── estrutura/            # Capítulos pré-textuais, textuais e pós-textuais
+│   ├── dados/                # Figuras vetoriais, quadros e tabelas ABNT
 │   └── base-referencias.bib
-└── experimentos/         # Pipeline reprodutível em Python + PyTorch (gerenciado via uv)
-    ├── pyproject.toml    # Dependências fixadas
+└── experimentos/             # Pipeline reprodutível em Python + PyTorch (gerenciado via uv)
+    ├── pyproject.toml        # Dependências fixadas
     ├── uv.lock
     ├── src/
     │   ├── data.py           # Carregamento e normalização do CIFAR-10
-    │   ├── models.py         # ConvNet-3, ResNet-18 e VGG-11 (InstanceNorm / GroupNorm)
+    │   ├── models.py         # ConvNet-3, VGG-11 e ResNet-18 (InstanceNorm2d)
     │   ├── losses.py         # Distância de cosseno por nó de saída (Eq. 2 de Zhao et al.)
     │   ├── baselines.py      # Seleção Aleatória e Herding (coreset)
     │   ├── synthesize_dc.py  # Algoritmo 1 (DC) com checkpoint resumível atômico
     │   ├── evaluate.py       # Protocolo 3×10 seeds com telemetria de tempo e pico de VRAM
     │   ├── stress_mtt.py     # Teste de estresse de VRAM/OOM e custo offline de experts (MTT)
-    │   ├── analyze.py        # Mann-Whitney U, Wilcoxon, Cliff's Delta e figuras 300 DPI
+    │   ├── analyze.py        # Mann-Whitney U, Wilcoxon, Cliff's Delta e figuras auxiliares
+    │   ├── control.py        # Pausa limpa via SIGTERM / arquivo de sinalização
     │   └── utils.py          # Determinismo, medição CUDA e grades visuais
     ├── scripts/
     │   ├── check_env.py      # Verificação do ambiente PyTorch/CUDA
-    │   └── run_phase3.py     # Orquestrador resumível dos Blocos 1, 2, 3 e Fase 4
-    └── results/              # CSVs consolidados, conjuntos destilados (.pt), grades e figuras
+    │   ├── run_phase3.py     # Orquestrador resumível dos Blocos 1, 2 e 3 (--auto-push)
+    │   └── tcc_manager.py    # Backend do CLI ./tcc (status, ETA, pausa e auditoria)
+    └── results/              # CSVs consolidados, conjuntos destilados (.pt), matrizes e figuras
 ```
+
+---
+
+## Resumo dos Resultados (CIFAR-10, GPU de 6 GB)
+
+Todos os experimentos utilizam o perfil completo (`K = 1000`, `batch_real = 256`, $N = 30$ execuções por cenário). O nível `IPC = 100` está em execução.
+
+| Cenário (`ConvNet-3` nativa) | Seleção Aleatória | *Herding* (*Coreset*) | **DC (Gradientes)** | VRAM Treino (DC) | *Speedup* vs. Completo |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **IPC 1** (0,02% dos dados) | 15,52 ± 1,44% | 21,10 ± 0,97% | **27,98 ± 0,56%** | 25,6 MB | 1.359× |
+| **IPC 10** (0,20% dos dados) | 26,52 ± 0,64% | 34,26 ± 0,85% | **44,49 ± 0,56%** | 204,9 MB | 170× |
+| **IPC 50** (1,00% dos dados) | 43,98 ± 0,49% | 48,90 ± 0,57% | **53,76 ± 0,51%** | 518,9 MB | 33,6× |
+| **IPC 100** (2,00% dos dados) | *em curso* | *em curso* | *em curso* | — | — |
+| **Conjunto Completo** (50k) | — | — | **81,25 ± 0,04%** | 518,9 MB | 1,0× |
+
+- **Significância estatística:** todas as 18 comparações pareadas em `IPC ∈ {1, 10, 50}` são significativas ($\alpha = 0{,}01$; na `ConvNet-3`, $p = 3{,}0 \times 10^{-11}$ e Delta de Cliff $= +1{,}000$).
+- **Transferência entre arquiteturas (PQ2):** em `IPC 50`, o DC cai abaixo do *Herding* na `VGG-11` (`29,11%` vs. `31,45%`) e na `ResNet-18` (`20,21%` vs. `26,80%`).
+- **Estresse de 6 GB — MTT vs. DC (PQ3):** o MTT exigiu **17,65 horas de GPU** e **12,20 GB em disco** para pré-computar 200 trajetórias de especialistas e sofreu **CUDA OOM em 15 de 24 cenários**, enquanto o DC operou abaixo de **1,85 GB de VRAM** sem disco auxiliar.
 
 ---
 
@@ -62,20 +85,28 @@ uv sync
 ```
 
 ### 2. Execução do *Pipeline* Completo (`--profile full`: `K = 1000`, `batch_real = 256`)
-```bash
-cd experimentos
-# Execução completa resumível (Blocos 1, 2 e 3 + análise estatística e gráficos)
-.venv/bin/python scripts/run_phase3.py --profile full
 
-# Exemplo: rodar apenas um IPC específico (ex.: IPC=10)
+A execução pode ser gerenciada em segundo plano pelo CLI `./tcc` (com *checkpoints* atômicos, pausa limpa e telemetria de GPU/CPU/ETA) ou diretamente pelo orquestrador:
+
+```bash
+# Via CLI de gerenciamento (na raiz do repositório)
+./tcc start                # Inicia ou retoma a execução com checkpoints automáticos
+./tcc stts                 # Exibe telemetria de hardware, progresso por IPC e ETA
+./tcc pause                # Pausa limpa salvando o checkpoint da iteração atual
+./tcc audit                # Audita integridade dos CSVs (NaNs, duplicatas e cobertura)
+
+# Ou diretamente via Python (em experimentos/)
+cd experimentos
+.venv/bin/python scripts/run_phase3.py --profile full
 .venv/bin/python scripts/run_phase3.py --profile full --ipcs 10
 ```
 
-### 3. Monografia (PDF e Compilação LaTeX)
+### 3. Figuras e Monografia (PDF e Compilação LaTeX)
 - **Download da última versão compilada:** [DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf (Release `latest`)](https://github.com/zecarioco/low-resource-dataset-distillation/releases/latest/download/DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf) — atualizado automaticamente via GitHub Actions a cada alteração em `monografia/`.
 
-Para compilar localmente:
+Para regerar as figuras vetoriais a partir dos CSVs e compilar localmente:
 ```bash
+experimentos/.venv/bin/python monografia/gerar_figuras.py
 cd monografia
 latexmk -pdf utfpr-tcc.tex
 ```
