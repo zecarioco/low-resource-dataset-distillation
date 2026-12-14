@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gerenciador autônomo dos experimentos do TCC (start, pause, status, watch, log, audit).
+"""Gerenciador autônomo dos experimentos.
 
 Reproduz integralmente a rotina operacional:
 - Sempre --profile full (K=1000, batch_real=256)
