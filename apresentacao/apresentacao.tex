@@ -68,10 +68,10 @@
 \linespread{1.14}
 
 % -----------------------------------------------------------------------------
-% Barra superior de progresso por seções (miniframes) — só após o 2º slide
+% Barra superior de progresso por seções (miniframes) — após a capa
 % -----------------------------------------------------------------------------
 \setbeamertemplate{headline}{%
-  \ifnum\value{framenumber}>2\relax%
+  \ifnum\value{framenumber}>1\relax%
     \begin{beamercolorbox}[wd=\paperwidth]{section in head/foot}%
       \vskip3pt%
       \insertnavigation{\paperwidth}%
@@ -91,10 +91,10 @@
 \makeatother
 
 % -----------------------------------------------------------------------------
-% Barra inferior institucional de 2 linhas (modelo HCMIU) — só após o 2º slide
+% Barra inferior institucional de 2 linhas (modelo HCMIU) — após a capa
 % -----------------------------------------------------------------------------
 \setbeamertemplate{footline}{%
-  \ifnum\value{framenumber}>2\relax%
+  \ifnum\value{framenumber}>1\relax%
     \nointerlineskip%
     \begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=0.9ex]{frametitle}%
       \hspace*{1.0cm}%
@@ -112,29 +112,6 @@
       \hspace*{1.0cm}%
     \end{beamercolorbox}%
   \fi%
-}
-
-% Sumário numerado e limpo
-\setbeamertemplate{section in toc}{%
-  \vspace{0.18cm}%
-  {\titlefont\bfseries\large\color{UnirAccent} 0\inserttocsectionnumber}%
-  \hspace{0.55cm}%
-  {\titlefont\normalsize\color{InkDark}\inserttocsection}\par%
-  \vspace{0.14cm}%
-  {\color{RuleGray}\rule{\textwidth}{0.4pt}}%
-}
-
-% Divisor de seção em azul marinho institucional (não conta como conteúdo extra)
-\AtBeginSection[]{%
-  \begingroup
-  \setbeamercolor{background canvas}{bg=UnirNavy}
-  \begin{frame}[plain,noframenumbering]
-    \vspace*{0.6cm}
-    {\titlefont\bfseries\fontsize{34}{36}\selectfont\color{UnirLight} 0\insertsectionnumber}\\[0.25cm]
-    {\titlefont\bfseries\fontsize{22}{26}\selectfont\color{white}\insertsection}\\[0.4cm]
-    {\color{UnirAccent}\rule{3.2cm}{2pt}}
-  \end{frame}
-  \endgroup
 }
 
 % Metadados
@@ -186,14 +163,6 @@
       {\footnotesize\color{InkMuted} Porto Velho, RO \;\textbullet\; 2026}
     \end{column}
   \end{columns}
-\end{frame}
-
-% =============================================================================
-% SLIDE 2: ROTEIRO (SEM BARRA SUPERIOR E SEM RODAPÉ INSTITUCIONAL)
-% =============================================================================
-\begin{frame}{Roteiro da Apresentação}
-  \vspace{0.15cm}
-  \tableofcontents
 \end{frame}
 
 % =============================================================================
@@ -437,7 +406,7 @@
 
 \begin{frame}{Bloco 2: Transferência entre Arquiteturas (Gráfico)}
   \begin{center}
-    \includegraphics[width=0.95\textwidth]{../monografia/dados/figuras/acc_vs_ipc_all_archs.pdf}
+    \includegraphics[width=0.88\textwidth]{../monografia/dados/figuras/acc_vs_ipc_all_archs.pdf}
   \end{center}
 
   \vspace{0.08cm}
@@ -496,7 +465,7 @@
 
 \begin{frame}{Bloco 3: Teste de Estresse em 6 GB (DC vs. MTT)}
   \begin{center}
-    \includegraphics[width=0.71\textwidth]{../monografia/dados/figuras/mtt_vs_dc_vram.pdf}
+    \includegraphics[width=0.67\textwidth]{../monografia/dados/figuras/mtt_vs_dc_vram.pdf}
   \end{center}
 
   \vspace{0.06cm}
