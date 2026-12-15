@@ -61,11 +61,31 @@
 \setlength{\leftmarginii}{1.2em}
 
 \setbeamerfont{frametitle}{size=\large,series=\bfseries}
-\setbeamerfont{section in head/foot}{size=\tiny,series=\bfseries}
+\setbeamerfont{section in head/foot}{size=\footnotesize,series=\bfseries}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{itemize item}{\color{UnirNavy}\scriptsize$\bullet$}
 \setbeamertemplate{itemize subitem}{\color{InkMuted}\scriptsize--}
 \linespread{1.14}
+
+% Bolinhas de progresso levemente maiores para acompanhar a fonte \footnotesize
+\setbeamertemplate{mini frame}{%
+  \begin{pgfpicture}{0pt}{0pt}{0.16cm}{0.16cm}
+    \pgfpathcircle{\pgfpoint{0.08cm}{0.08cm}}{0.065cm}
+    \pgfusepath{fill,stroke}
+  \end{pgfpicture}%
+}
+\setbeamertemplate{mini frame in current subsection}{%
+  \begin{pgfpicture}{0pt}{0pt}{0.16cm}{0.16cm}
+    \pgfpathcircle{\pgfpoint{0.08cm}{0.08cm}}{0.065cm}
+    \pgfusepath{stroke}
+  \end{pgfpicture}%
+}
+\setbeamertemplate{mini frame in other subsection}{%
+  \begin{pgfpicture}{0pt}{0pt}{0.16cm}{0.16cm}
+    \pgfpathcircle{\pgfpoint{0.08cm}{0.08cm}}{0.065cm}
+    \pgfusepath{stroke}
+  \end{pgfpicture}%
+}
 
 % -----------------------------------------------------------------------------
 % Barra superior de progresso por seções (miniframes) — após a capa
@@ -73,9 +93,9 @@
 \setbeamertemplate{headline}{%
   \ifnum\value{framenumber}>1\relax%
     \begin{beamercolorbox}[wd=\paperwidth]{section in head/foot}%
-      \vskip3pt%
+      \vskip5pt%
       \insertnavigation{\paperwidth}%
-      \vskip4pt%
+      \vskip6pt%
     \end{beamercolorbox}%
   \fi%
 }
@@ -406,7 +426,7 @@
 
 \begin{frame}{Bloco 2: Transferência entre Arquiteturas (Gráfico)}
   \begin{center}
-    \includegraphics[width=0.88\textwidth]{../monografia/dados/figuras/acc_vs_ipc_all_archs.pdf}
+    \includegraphics[width=0.85\textwidth]{../monografia/dados/figuras/acc_vs_ipc_all_archs.pdf}
   \end{center}
 
   \vspace{0.08cm}
@@ -451,7 +471,7 @@
 
 \begin{frame}{Eficiência Computacional: Tempo, VRAM e Amortização}
   \begin{center}
-    \includegraphics[width=0.83\textwidth]{../monografia/dados/figuras/eficiencia_tempo_vram.pdf}
+    \includegraphics[width=0.80\textwidth]{../monografia/dados/figuras/eficiencia_tempo_vram.pdf}
   \end{center}
 
   \vspace{0.06cm}
@@ -465,7 +485,7 @@
 
 \begin{frame}{Bloco 3: Teste de Estresse em 6 GB (DC vs. MTT)}
   \begin{center}
-    \includegraphics[width=0.67\textwidth]{../monografia/dados/figuras/mtt_vs_dc_vram.pdf}
+    \includegraphics[width=0.64\textwidth]{../monografia/dados/figuras/mtt_vs_dc_vram.pdf}
   \end{center}
 
   \vspace{0.06cm}
