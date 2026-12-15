@@ -1,0 +1,661 @@
+% !TeX program = pdflatex
+\documentclass[aspectratio=169,10pt,compress]{beamer}
+
+% -----------------------------------------------------------------------------
+% Tema minimalista moderno (Moloch) + barra superior miniframes + rodapé 2 linhas
+% -----------------------------------------------------------------------------
+\usetheme{moloch}
+\useoutertheme[subsection=false]{miniframes}
+\molochset{
+  progressbar=none,
+  block=transparent,
+  sectionpage=none,
+}
+
+% Idioma e tipografia limpa:
+% - Títulos: TeX Gyre Adventor (geométrica moderna)
+% - Corpo:   TeX Gyre Heros escalada (leve e legível)
+% - Equações: serifa matemática clássica
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage[scale=0.90]{tgheros}
+\renewcommand*\familydefault{\sfdefault}
+\usefonttheme[onlymath]{serif}
+\usepackage{microtype}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+
+\newcommand{\titlefont}{\fontfamily{qag}\selectfont}
+
+% -----------------------------------------------------------------------------
+% Paleta institucional contida (UNIR / FAETI / CCOMP)
+% -----------------------------------------------------------------------------
+\definecolor{CanvasBg}{HTML}{FFFFFF}
+\definecolor{InkDark}{HTML}{1F2937}
+\definecolor{InkMuted}{HTML}{6B7280}
+\definecolor{UnirDark}{HTML}{072B5E}
+\definecolor{UnirNavy}{HTML}{0B3D84}
+\definecolor{UnirAccent}{HTML}{2563EB}
+\definecolor{UnirLight}{HTML}{BFDBFE}
+\definecolor{RuleGray}{HTML}{E5E7EB}
+\definecolor{AlertRed}{HTML}{B91C1C}
+\definecolor{OkTeal}{HTML}{0F766E}
+
+\setbeamercolor{background canvas}{bg=CanvasBg}
+\setbeamercolor{normal text}{fg=InkDark,bg=CanvasBg}
+\setbeamercolor{structure}{fg=UnirNavy}
+\setbeamercolor{alerted text}{fg=AlertRed}
+\setbeamercolor{section in head/foot}{fg=white,bg=UnirDark}
+\setbeamercolor{frametitle}{fg=white,bg=UnirNavy}
+\setbeamercolor{footline}{fg=white,bg=UnirDark}
+\setbeamercolor{mini frame}{fg=white}
+
+% Grade única de margens (1,0 cm)
+\setbeamersize{text margin left=1.0cm,text margin right=1.0cm}
+\setlength{\leftmargini}{1.2em}
+\setlength{\leftmarginii}{1.2em}
+
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{section in head/foot}{size=\tiny,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\color{UnirNavy}\scriptsize$\bullet$}
+\setbeamertemplate{itemize subitem}{\color{InkMuted}\scriptsize--}
+\linespread{1.14}
+
+% -----------------------------------------------------------------------------
+% Barra superior de progresso por seções (miniframes) — só após o 2º slide
+% -----------------------------------------------------------------------------
+\setbeamertemplate{headline}{%
+  \ifnum\value{framenumber}>2\relax%
+    \begin{beamercolorbox}[wd=\paperwidth]{section in head/foot}%
+      \vskip3pt%
+      \insertnavigation{\paperwidth}%
+      \vskip4pt%
+    \end{beamercolorbox}%
+  \fi%
+}
+
+% Cabeçalho de slide alinhado na grade de 1,0 cm
+\makeatletter
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=1.0cm,rightskip=1.0cm,ht=0.68cm,dp=0.20cm]{frametitle}%
+    {\titlefont\bfseries\large\insertframetitle}%
+  \end{beamercolorbox}%
+}
+\makeatother
+
+% -----------------------------------------------------------------------------
+% Barra inferior institucional de 2 linhas (modelo HCMIU) — só após o 2º slide
+% -----------------------------------------------------------------------------
+\setbeamertemplate{footline}{%
+  \ifnum\value{framenumber}>2\relax%
+    \nointerlineskip%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=0.9ex]{frametitle}%
+      \hspace*{1.0cm}%
+      {\scriptsize\color{white}\textbf{José Estevão Marques Rocha} \;\textbar\; Orientador: Prof. Lucas Marques da Cunha}%
+      \hfill%
+      {\scriptsize\color{UnirLight}\textbf{CCOMP \;\textbullet\; FAETI \;\textbullet\; UNIR}}%
+      \hspace*{1.0cm}%
+    \end{beamercolorbox}%
+    \nointerlineskip%
+    \begin{beamercolorbox}[wd=\paperwidth,ht=2.3ex,dp=1.0ex]{footline}%
+      \hspace*{1.0cm}%
+      {\tiny\color{UnirLight}Destilação de Conjuntos de Dados para Redes Neurais em Baixo Recurso}%
+      \hfill%
+      {\scriptsize\color{white}\textbf{\insertframenumber}\,/\,\inserttotalframenumber}%
+      \hspace*{1.0cm}%
+    \end{beamercolorbox}%
+  \fi%
+}
+
+% Sumário numerado e limpo
+\setbeamertemplate{section in toc}{%
+  \vspace{0.18cm}%
+  {\titlefont\bfseries\large\color{UnirAccent} 0\inserttocsectionnumber}%
+  \hspace{0.55cm}%
+  {\titlefont\normalsize\color{InkDark}\inserttocsection}\par%
+  \vspace{0.14cm}%
+  {\color{RuleGray}\rule{\textwidth}{0.4pt}}%
+}
+
+% Divisor de seção em azul marinho institucional (não conta como conteúdo extra)
+\AtBeginSection[]{%
+  \begingroup
+  \setbeamercolor{background canvas}{bg=UnirNavy}
+  \begin{frame}[plain,noframenumbering]
+    \vspace*{0.6cm}
+    {\titlefont\bfseries\fontsize{34}{36}\selectfont\color{UnirLight} 0\insertsectionnumber}\\[0.25cm]
+    {\titlefont\bfseries\fontsize{22}{26}\selectfont\color{white}\insertsection}\\[0.4cm]
+    {\color{UnirAccent}\rule{3.2cm}{2pt}}
+  \end{frame}
+  \endgroup
+}
+
+% Metadados
+\title{Destilação de Conjuntos de Dados para Redes Neurais em Baixo Recurso}
+\subtitle{Uma Análise Empírica}
+\author{José Estevão Marques Rocha}
+\date{Porto Velho, 2026}
+
+\begin{document}
+
+% =============================================================================
+% SLIDE 1: CAPA ACADÊMICA COM OS 3 LOGOS (UNIR, FAETI, CCOMP)
+% =============================================================================
+\begin{frame}[plain]
+  \vspace{0.1cm}
+  \noindent
+  \begin{minipage}[c]{\textwidth}
+    \includegraphics[height=1.0cm]{assets/logo_unir.png}%
+    \hfill%
+    \includegraphics[height=1.18cm]{assets/logo_faeti.png}%
+    \hfill%
+    \includegraphics[height=0.96cm]{assets/logo_curso_azul.png}%
+  \end{minipage}
+
+  \vspace{0.35cm}
+  {\color{RuleGray}\rule{\textwidth}{0.6pt}}
+  \vspace{0.75cm}
+
+  \noindent
+  \begin{tabular}{@{}!{\color{UnirNavy}\vrule width 3pt}@{\hspace{0.45cm}}p{\dimexpr\textwidth-0.55cm\relax}@{}}
+    {\titlefont\bfseries\fontsize{20}{25}\selectfont\color{UnirNavy}%
+      Destilação de Conjuntos de Dados para\newline
+      Redes Neurais em Baixo Recurso}\\[8pt]
+    {\titlefont\large\color{InkMuted} Uma Análise Empírica}
+  \end{tabular}
+
+  \vspace{1.05cm}
+
+  \noindent
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.46\textwidth}
+      {\normalsize\bfseries\color{InkDark} José Estevão Marques Rocha}\\[4pt]
+      {\small\color{InkMuted} Orientador: Prof. Lucas Marques da Cunha}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \raggedleft
+      {\footnotesize\color{InkDark} Trabalho de Conclusão de Curso (Ciência da Computação)}\\[2pt]
+      {\footnotesize\color{InkMuted} Universidade Federal de Rondônia (UNIR) \;\textbullet\; FAETI}\\[2pt]
+      {\footnotesize\color{InkMuted} Porto Velho, RO \;\textbullet\; 2026}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SLIDE 2: ROTEIRO (SEM BARRA SUPERIOR E SEM RODAPÉ INSTITUCIONAL)
+% =============================================================================
+\begin{frame}{Roteiro da Apresentação}
+  \vspace{0.15cm}
+  \tableofcontents
+\end{frame}
+
+% =============================================================================
+% SEÇÃO 1: INTRODUÇÃO
+% =============================================================================
+\section[Introdução]{Introdução}
+\subsection{}
+
+\begin{frame}{Contexto e Problema}
+  \setlength{\itemsep}{8pt}
+  \begin{itemize}
+    \item Treinar redes neurais profundas exige grandes bases rotuladas e \textit{hardware} de alto desempenho (Sun et al., 2017; Schwartz et al., 2020).
+    \item Técnicas de compressão de modelos (poda, quantização e destilação de conhecimento) reduzem a rede, mas ainda percorrem todo o \textit{dataset} no treinamento.
+    \item A Destilação de Datasets gera um conjunto pequeno de imagens artificiais que resume o sinal de aprendizado dos dados reais (Wang et al., 2018; Zhao et al., 2021).
+    \item Quase toda a literatura prioriza acurácia máxima (SOTA) em GPUs de servidor (11 a 24 GB) e pouco testa GPUs domésticas com 4 a 8 GB de VRAM.
+  \end{itemize}
+
+  \vspace{0.3cm}
+  {\color{RuleGray}\rule{\textwidth}{0.6pt}}
+  \vspace{0.2cm}
+
+  \noindent
+  \textbf{\color{UnirNavy}Escopo:} avaliar empiricamente o Emparelhamento de Gradientes (DC) no CIFAR-10 em uma única GPU de 6 GB (NVIDIA GeForce RTX 4050 Laptop).
+\end{frame}
+
+\begin{frame}{Perguntas de Pesquisa}
+  \setlength{\itemsep}{10pt}
+  \begin{itemize}
+    \item \textbf{\color{UnirNavy}PQ1 (Compressão e saturação):} como a variação de imagens sintéticas por classe ($\text{IPC} \in \{1, 10, 50, 100\}$) via DC afeta a acurácia Top-1, o tempo de treino e o pico de VRAM em 6 GB, frente à seleção aleatória, ao \textit{Herding} e ao conjunto completo?
+    \item \textbf{\color{UnirNavy}PQ2 (Transferência entre arquiteturas):} os dados destilados com \textit{ConvNet-3} treinam bem arquiteturas mais profundas não vistas na síntese (\textit{VGG-11} e \textit{ResNet-18}), mantendo vantagem estatística sobre os \textit{baselines}?
+    \item \textbf{\color{UnirNavy}PQ3 (DC vs. MTT em 6 GB):} quais gargalos de VRAM, tempo de pré-processamento e disco limitam o \textit{Matching Training Trajectories} (MTT) em 6 GB quando comparado ao DC?
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Objetivos e Justificativa}
+  \noindent
+  \textbf{\color{UnirNavy}Objetivo geral:} medir o equilíbrio entre redução de tempo, consumo de VRAM e acurácia preditiva ao treinar CNNs com dados destilados via DC sob restrição real de 6 GB de VRAM.
+
+  \vspace{0.25cm}
+  \noindent
+  \textbf{\color{UnirNavy}Objetivos específicos:}
+  \setlength{\itemsep}{5pt}
+  \begin{itemize}
+    \item Sintetizar conjuntos compactos do CIFAR-10 via DC para $\text{IPC} \in \{1, 10, 50, 100\}$.
+    \item Construir um \textit{pipeline} reproduzível em PyTorch com registro de acurácia Top-1, F1-Macro, tempo, disco e pico de VRAM.
+    \item Comparar DC, \textit{Random}, \textit{Herding} e conjunto completo com testes estatísticos não paramétricos em \textit{ConvNet-3}, \textit{VGG-11} e \textit{ResNet-18}.
+    \item Conduzir teste de estresse do MTT na mesma RTX 4050 (6 GB).
+  \end{itemize}
+
+  \vspace{0.2cm}
+  \noindent
+  {\footnotesize\color{InkMuted} Efeitos práticos adicionais: acesso à experimentação fora de grandes centros, menor consumo energético (\textit{Green AI}) e compartilhamento de dados sintéticos sob a ótica da LGPD.}
+\end{frame}
+
+% =============================================================================
+% SEÇÃO 2: FUNDAMENTAÇÃO TEÓRICA
+% =============================================================================
+\section[Fundamentação]{Fundamentação Teórica}
+\subsection{}
+
+\begin{frame}{Red AI, Coresets e Destilação de Datasets}
+  \setlength{\itemsep}{7pt}
+  \begin{itemize}
+    \item \textit{Red AI} vs. \textit{Green AI} (Schwartz et al., 2020): ganhos pequenos de acurácia exigem cada vez mais dados e energia, enquanto bases reais mantêm alta redundância de gradientes (Yu et al., 2023).
+    \item \textit{Coresets} (como \textit{Herding}, Welling, 2009): selecionam amostras reais próximas ao centroide de cada classe no espaço latente, mas não otimizam o erro final e ficam presos às imagens existentes.
+    \item Destilação por meta-aprendizado (DD, Wang et al., 2018; SLDD, Sucholutsky e Schonlau, 2021): otimizam pixels sintéticos via diferenciação binível (\textit{back-gradient}), mas o desenrolamento recursivo do grafo eleva o consumo de memória e dificulta a escala.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Emparelhamento de Gradientes (DC)}
+  \noindent
+  Zhao et al. (2021) evitam o desenrolamento recursivo minimizando a distância entre gradientes reais e sintéticos a cada iteração $t$:
+
+  \vspace{0.1cm}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      {\small\[
+        \min_{\mathcal{S}} \; \mathbb{E}_{\theta_0 \sim P_{\theta_0}}
+        \left[
+          \sum_{t=0}^{T-1}
+          \mathcal{D}\!\left(\nabla_\theta \mathcal{L}^{\mathcal{S}}(\theta_t), \, \nabla_\theta \mathcal{L}^{\mathcal{T}}(\theta_t)\right)
+        \right]
+      \]}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      {\small\[
+        d(\mathbf{A}, \mathbf{B}) = \sum_{i=1}^{\text{out}} \left( 1 - \frac{\mathbf{A}_{i\cdot} \cdot \mathbf{B}_{i\cdot}}{\|\mathbf{A}_{i\cdot}\| \, \|\mathbf{B}_{i\cdot}\|} \right)
+      \]}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.15cm}
+  \setlength{\itemsep}{5pt}
+  \begin{itemize}
+    \item A distância do cosseno é decomposta camada a camada e por canal de saída, reduzindo bastante o pico de VRAM.
+    \item Os pixels sintéticos são atualizados separadamente por classe, sem gravar trajetórias auxiliares em disco.
+    \item O uso de \textit{Instance Normalization} e \textit{Average Pooling} evita instabilidade de lotes pequenos e distribui o gradiente sobre toda a imagem.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Emparelhamento de Trajetórias (MTT)}
+  \noindent
+  Cazenavette et al. (2022) propuseram o alinhamento de longo alcance entre uma rede estudante ($N$ passos sobre $\mathcal{S}$) e redes especialistas pré-treinadas no conjunto real ($M$ épocas, $N \ll M$):
+
+  \vspace{0.15cm}
+  \[
+    \mathcal{L}_{\text{MTT}} = \frac{\|\hat{\theta}_{t+N} - \theta_{t+M}^*\|_2^2}{\|\theta_t^* - \theta_{t+M}^*\|_2^2}
+  \]
+  \vspace{0.1cm}
+
+  \setlength{\itemsep}{6pt}
+  \begin{itemize}
+    \item Alcança acurácias maiores no CIFAR-10 (46,3\% em IPC 1 e 71,6\% em IPC 50 no artigo original).
+    \item Exige etapa \textit{offline} com centenas de especialistas (200 trajetórias salvas por época em disco).
+    \item Na destilação, retropropaga através de $N$ passos sobre todas as classes simultaneamente, pressionando a VRAM em GPUs de entrada.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+% SEÇÃO 3: METODOLOGIA
+% =============================================================================
+\section[Metodologia]{Metodologia}
+\subsection{}
+
+\begin{frame}{Visão Geral do Pipeline Experimental}
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{../monografia/dados/figuras/fluxograma_metodologia.pdf}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Ambiente de Hardware e Conjunto de Dados}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \textbf{\color{UnirNavy}Estação local única (baixo recurso)}
+      \vspace{0.18cm}
+
+      \footnotesize
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textbf{Componente} & \textbf{Especificação} \\
+        \midrule
+        Equipamento & Notebook Acer Nitro V15 \\
+        GPU & NVIDIA RTX 4050 Laptop (6 GB VRAM) \\
+        VRAM utilizável & 5.771 MiB (PyTorch / CUDA 13.2) \\
+        CPU / RAM & 16 \textit{threads} x86\_64 / 14 GB RAM \\
+        SO / \textit{Stack} & Linux Mint 22.3, Python 3.12, PyTorch 2.15 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \textbf{\color{UnirNavy}Dataset CIFAR-10}
+      \vspace{0.18cm}
+
+      \footnotesize
+      \setlength{\itemsep}{6pt}
+      \begin{itemize}
+        \item 60.000 imagens RGB ($32 \times 32$) em 10 classes balanceadas.
+        \item Partição padrão: 50.000 para treino e 10.000 para teste real.
+        \item Padronização RGB com média e desvio padrão do treino.
+        \item Sem \textit{data augmentation} na avaliação para manter a comparação justa entre os métodos.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Cenários Experimentais e Protocolo Estatístico}
+  \begin{center}
+    \footnotesize
+    \begin{tabular}{@{}cccccc@{}}
+      \toprule
+      \textbf{Cenário} & \textbf{IPC} & \textbf{Total imagens} & \textbf{\% Treino} & \textbf{($T$, $\varsigma_\theta$)} & \textbf{Papel experimental} \\
+      \midrule
+      A & 1 & 10 & 0,02\% & (1, 1) & Representação mínima \\
+      B & 10 & 100 & 0,20\% & (10, 50) & Salto principal de acurácia \\
+      C & 50 & 500 & 1,00\% & (50, 10) & Ponto de equilíbrio \\
+      D & 100 & 1.000 & 2,00\% & (100, 5) & Saturação (em execução) \\
+      Ref. & 5.000 & 50.000 & 100\% & -- & Limite superior (\textit{Whole}) \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \vspace{0.22cm}
+  \small
+  \setlength{\itemsep}{5pt}
+  \begin{itemize}
+    \item Síntese DC em \textit{ConvNet-3} seguindo o protocolo completo de Zhao et al. (2021): $K = 1000$, \textit{batch} real $= 256$, SGD ($\eta_{\mathcal{S}} = 0{,}1$, $\eta_\theta = 0{,}01$).
+    \item Repetições nos Blocos 1 e 2: 3 sementes de síntese/seleção $\times$ 10 inicializações aleatórias ($N = 30$ avaliações por cenário; $N = 3$ no \textit{Whole Dataset}).
+    \item Validação não paramétrica via testes de Mann-Whitney U e Wilcoxon ($\alpha = 0{,}05$ e $0{,}01$) com tamanho de efeito pelo Delta de Cliff ($\delta$).
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+% SEÇÃO 4: RESULTADOS E DISCUSSÃO
+% =============================================================================
+\section[Resultados]{Resultados e Discussão}
+\subsection{}
+
+\begin{frame}{Bloco 1: Acurácia Top-1 e Tempo na ConvNet-3}
+  \begin{center}
+    \footnotesize
+    \begin{tabular}{@{}ccrrrrr@{}}
+      \toprule
+      \textbf{IPC} & \textbf{Razão} & \textbf{Random (\%)} & \textbf{Herding (\%)} & \textbf{DC (\%)} & \textbf{Treino DC (s)} & \textbf{VRAM Treino} \\
+      \midrule
+      1 & 0,02\% & 15,52 $\pm$ 1,44 & 21,10 $\pm$ 0,97 & \textbf{27,98 $\pm$ 0,56} & 0,47 (1.359$\times$) & 25,6 MB \\
+      10 & 0,20\% & 26,52 $\pm$ 0,64 & 34,26 $\pm$ 0,85 & \textbf{44,49 $\pm$ 0,56} & 3,72 (170$\times$) & 204,9 MB \\
+      50 & 1,00\% & 43,98 $\pm$ 0,49 & 48,90 $\pm$ 0,57 & \textbf{53,76 $\pm$ 0,51} & 18,79 (33,6$\times$) & 518,9 MB \\
+      100 & 2,00\% & \textit{[em curso]} & \textit{[em curso]} & \textit{[em curso]} & -- & -- \\
+      \midrule
+      5.000 & 100\% & \multicolumn{3}{c}{Dataset Completo: \textbf{81,25 $\pm$ 0,04}} & 632,0 (1$\times$) & 518,9 MB \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \vspace{0.2cm}
+  \small
+  \setlength{\itemsep}{5pt}
+  \begin{itemize}
+    \item Os valores reproduzem a Tabela 1 de Zhao et al. (2021) com diferença abaixo de 0,4 p.p. (28,3\%, 44,9\% e 53,9\% no artigo original em GTX 1080-Ti).
+    \item O maior salto ocorre de IPC 1 para IPC 10 (+16,51 p.p.), onde 100 imagens destiladas já superam 500 imagens aleatórias (43,98\%).
+    \item Com 1\% dos dados (IPC 50), o DC recupera 66,2\% da acurácia do conjunto completo; o F1-Macro acompanha de perto (53,45\%).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Estabilidade e Significância Estatística (ConvNet-3)}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\textwidth]{../monografia/dados/figuras/boxplot_convnet3.pdf}
+    \end{column}
+    \begin{column}{0.39\textwidth}
+      \small
+      \setlength{\itemsep}{8pt}
+      \begin{itemize}
+        \item Em todos os 6 contrastes na \textit{ConvNet-3} (DC vs. \textit{Random} e \textit{Herding} em IPC 1, 10 e 50), $p = 3{,}0 \times 10^{-11}$ e Delta de Cliff $\delta = +1{,}000$.
+        \item Nenhuma das 30 execuções dos \textit{baselines} encostou na menor execução do DC.
+        \item O DC reduz a variância entre sementes em IPC 1: desvio padrão de 0,56 p.p. contra 0,97 p.p. (\textit{Herding}) e 1,44 p.p. (\textit{Random}).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Bloco 2: Transferência entre Arquiteturas (Gráfico)}
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{../monografia/dados/figuras/acc_vs_ipc_all_archs.pdf}
+  \end{center}
+
+  \vspace{0.08cm}
+  \small
+  \setlength{\itemsep}{4pt}
+  \begin{itemize}
+    \item No conjunto completo, as três arquiteturas atingem patamar parecido (81,25\% na \textit{ConvNet-3}, 82,29\% na \textit{VGG-11} e 82,59\% na \textit{ResNet-18}).
+    \item Com dados destilados em \textit{ConvNet-3}, a vantagem do DC cai nas arquiteturas mais profundas conforme o horizonte $T$ aumenta.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bloco 2: Comparativo Numérico Cross-Architecture}
+  \begin{center}
+    \footnotesize
+    \begin{tabular}{@{}clrrr@{}}
+      \toprule
+      \textbf{IPC} & \textbf{Método} & \textbf{ConvNet-3 (\%)} & \textbf{VGG-11 (\%)} & \textbf{ResNet-18 (\%)} \\
+      \midrule
+      \multirow{3}{*}{1}
+        & Random & 15,52 $\pm$ 1,44 & 15,45 $\pm$ 1,05 & 14,09 $\pm$ 1,41 \\
+        & Herding & 21,10 $\pm$ 0,97 & 20,32 $\pm$ 0,85 & \textbf{19,09 $\pm$ 0,95} \\
+        & DC & \textbf{27,98 $\pm$ 0,56} & \textbf{26,02 $\pm$ 0,76} & 18,06 $\pm$ 0,99 \\
+      \midrule
+      \multirow{3}{*}{10}
+        & Random & 26,52 $\pm$ 0,64 & 20,05 $\pm$ 1,08 & 19,26 $\pm$ 1,04 \\
+        & Herding & 34,26 $\pm$ 0,85 & 22,77 $\pm$ 0,83 & \textbf{20,70 $\pm$ 0,77} \\
+        & DC & \textbf{44,49 $\pm$ 0,56} & \textbf{23,56 $\pm$ 0,93} & 17,00 $\pm$ 0,83 \\
+      \midrule
+      \multirow{3}{*}{50}
+        & Random & 43,98 $\pm$ 0,49 & 30,59 $\pm$ 0,95 & \textbf{26,82 $\pm$ 0,76} \\
+        & Herding & 48,90 $\pm$ 0,57 & \textbf{31,45 $\pm$ 0,80} & 26,80 $\pm$ 0,60 \\
+        & DC & \textbf{53,76 $\pm$ 0,51} & 29,11 $\pm$ 0,92 & 20,21 $\pm$ 0,79 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \vspace{0.12cm}
+  \footnotesize
+  \noindent
+  Sem aumento de dados diferenciável (DSA), o crescimento de $T$ ($1 \rightarrow 10 \rightarrow 50$) especializa os pixels sintéticos nos filtros rasos da \textit{ConvNet-3}, prejudicando a transferência para blocos residuais (\textit{ResNet-18}, $\delta = -1{,}000$ em IPC 50).
+\end{frame}
+
+\begin{frame}{Eficiência Computacional: Tempo, VRAM e Amortização}
+  \begin{center}
+    \includegraphics[width=0.83\textwidth]{../monografia/dados/figuras/eficiencia_tempo_vram.pdf}
+  \end{center}
+
+  \vspace{0.06cm}
+  \footnotesize
+  \setlength{\itemsep}{3pt}
+  \begin{itemize}
+    \item A síntese DC ficou abaixo de 35\% dos 6 GB em todos os casos (565 MB em IPC 1; 808 MB em IPC 10; 1.834 MB em IPC 50): o gargalo do DC é temporal, não de VRAM.
+    \item Ponto de amortização frente aos 10,5 min do treino completo: IPC 1 paga-se no 1º re-treino (6,2 min), IPC 10 após 16 treinos (2,63 h) e IPC 50 após 72 treinos (12,30 h).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Bloco 3: Teste de Estresse em 6 GB (DC vs. MTT)}
+  \begin{center}
+    \includegraphics[width=0.71\textwidth]{../monografia/dados/figuras/mtt_vs_dc_vram.pdf}
+  \end{center}
+
+  \vspace{0.06cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \scriptsize
+      \setlength{\tabcolsep}{4.5pt}
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        \textbf{Método (IPC 50)} & \textbf{VRAM} & \textbf{Disco aux.} & \textbf{Status} \\
+        \midrule
+        DC ($K=1000$) & 1.833,5 MB & 0 MB & \textcolor{OkTeal}{\textbf{OK}} \\
+        MTT \textit{full-batch} & $> 5.448$ MB & 12,20 GB* & \textcolor{AlertRed}{\textbf{OOM}} \\
+        MTT \textit{batch}=64 ($N\!\ge\!30$) & $> 5.558$ MB & 12,20 GB* & \textcolor{AlertRed}{\textbf{OOM}} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \footnotesize
+      \setlength{\itemsep}{3pt}
+      \begin{itemize}
+        \item Dos 24 cenários testados no MTT, 15 terminaram em \textit{CUDA Out of Memory} (100\% do \textit{full-batch} em IPC 50 e 100).
+        \item Pré-treinar 200 especialistas demanda cerca de 17,65 h de GPU e 12,20 GB em disco antes da destilação.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Análise Qualitativa: Imagens Sintéticas e LGPD}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.61\textwidth}
+      \includegraphics[width=\textwidth]{../monografia/dados/figuras/painel_destiladas.pdf}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      \setlength{\itemsep}{8pt}
+      \begin{itemize}
+        \item Em IPC 1, cada imagem condensa silhuetas e cores médias da classe (fundo azul em \textit{airplane} e \textit{ship}; contornos de veículos).
+        \item Em IPC 10 e 50, surgem poses e fundos variados, misturados a texturas de alta frequência.
+        \item As amostras agregam gradientes sem reproduzir fotos individuais (útil sob a ótica da LGPD), mas não oferecem garantia formal de privacidade diferencial.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Análise Qualitativa: Erros por Classe (IPC 50)}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \begin{center}
+        \includegraphics[width=0.96\textwidth]{../monografia/dados/figuras/cm_dc_convnet3.pdf}
+      \end{center}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \small
+      \setlength{\itemsep}{8pt}
+      \begin{itemize}
+        \item Maiores acertos em classes com silhueta regular ou fundo mais estável: \textit{automobile} (67,9\%), \textit{ship} (65,2\%), \textit{airplane} (63,2\%) e \textit{horse} (63,0\%).
+        \item Maiores quedas em animais de textura variada: \textit{bird} (37,8\%), \textit{cat} (42,4\%), \textit{deer} (42,9\%) e \textit{dog} (44,8\%).
+        \item Principais confusões são semanticamente próximas: \textit{dog} $\rightarrow$ \textit{cat} (18,9\%), \textit{truck} $\rightarrow$ \textit{automobile} (18,5\%) e \textit{cat} $\rightarrow$ \textit{dog} (17,3\%).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =============================================================================
+% SEÇÃO 5: CONCLUSÃO
+% =============================================================================
+\section[Conclusão]{Conclusão}
+\subsection{}
+
+\begin{frame}{Respostas às Perguntas de Pesquisa}
+  \setlength{\itemsep}{8pt}
+  \begin{itemize}
+    \item \textbf{\color{UnirNavy}PQ1:} na \textit{ConvNet-3}, o DC vence \textit{Random} e \textit{Herding} com $\delta = +1{,}000$ em todos os níveis concluídos (27,98\%, 44,49\% e 53,76\%) e reduz o treino de 632 s para 0,47 s a 18,79 s. O custo único de síntese (até 12,30 h em IPC 50) exige reutilização do conjunto para compensar.
+    \item \textbf{\color{UnirNavy}PQ2:} sem DSA, o DC puro não sustenta a vantagem em arquiteturas mais profundas conforme o IPC cresce. Em IPC 50, fica atrás do \textit{Herding} na \textit{VGG-11} (29,11\% vs. 31,45\%) e perde até para \textit{Random} na \textit{ResNet-18} (20,21\% vs. 26,82\%).
+    \item \textbf{\color{UnirNavy}PQ3:} sob 6 GB de VRAM, o MTT falhou com OOM em 15 de 24 cenários (100\% do \textit{full-batch} em IPC 50 e 100) e exige 17,65 h e 12,20 GB em disco para especialistas, enquanto o DC rodou com no máximo 1,83 GB de VRAM e 0 MB auxiliar.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Contribuições, Limitações e Trabalhos Futuros}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{UnirNavy}Contribuições}
+      \vspace{0.12cm}
+      \footnotesize
+      \setlength{\itemsep}{4pt}
+      \begin{itemize}
+        \item Reprodução aberta do DC em PyTorch moderno sob GPU de 6 GB (diferença $< 0{,}4$ p.p. do artigo original).
+        \item Cálculo do ponto de amortização entre síntese e re-treinamentos.
+        \item Evidência estatística da queda de transferência do DC puro com o aumento de $T$ e mapeamento de OOM do MTT em 6 GB.
+      \end{itemize}
+
+      \vspace{0.25cm}
+      {\normalsize\bfseries\color{UnirNavy}Limitações}
+      \vspace{0.12cm}
+      \footnotesize
+      \setlength{\itemsep}{4pt}
+      \begin{itemize}
+        \item Baixa resolução ($32 \times 32$, CIFAR-10) e foco no DC clássico sem DSA; ponto IPC 100 em finalização.
+        \item Sem integração direta de consumo energético em watts-hora.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{\color{UnirNavy}Trabalhos Futuros}
+      \vspace{0.12cm}
+      \footnotesize
+      \setlength{\itemsep}{6pt}
+      \begin{itemize}
+        \item Avaliar \textit{Differentiable Siamese Augmentation} (DSA) e \textit{Distribution Matching} (DM) no mesmo limite de 6 GB para verificar ganhos de transferência na \textit{ResNet-18} e redução do tempo de síntese.
+        \item Estender o protocolo a imagens de maior resolução e domínios sensíveis (como saúde), incorporando privacidade diferencial formal.
+        \item Instrumentar a leitura contínua de energia (Wh) via telemetria da GPU para medir o balanço real de \textit{Green AI}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Referências Principais}
+  \scriptsize
+  \setlength{\itemsep}{4pt}
+  \begin{itemize}
+    \item CAZENAVETTE, G. et al. Dataset distillation by matching training trajectories. In: \textit{CVPR}, 2022.
+    \item HE, K. et al. Deep residual learning for image recognition. In: \textit{CVPR}, 2016.
+    \item KRIZHEVSKY, A. Learning multiple layers of features from tiny images. University of Toronto, 2009.
+    \item SCHWARTZ, R. et al. Green AI. \textit{Communications of the ACM}, v. 63, n. 12, p. 54--63, 2020.
+    \item SIMONYAN, K.; ZISSERMAN, A. Very deep convolutional networks for large-scale image recognition. In: \textit{ICLR}, 2015.
+    \item SUCHOLUTSKY, I.; SCHONLAU, M. Soft-label dataset distillation and text dataset distillation. In: \textit{IJCNN}, 2021.
+    \item SUN, C. et al. Revisiting unreasonable effectiveness of data in deep learning era. In: \textit{ICCV}, 2017.
+    \item WANG, T. et al. Dataset distillation. \textit{arXiv:1811.10959}, 2018.
+    \item WELLING, M. Herding dynamical weights to learn. In: \textit{ICML}, 2009.
+    \item YU, R.; LIU, S.; WANG, X. Dataset distillation: A comprehensive review. \textit{IEEE TPAMI}, 2023.
+    \item ZHAO, B.; MOPURI, K. R.; BILEN, H. Dataset condensation with gradient matching. In: \textit{ICLR}, 2021.
+  \end{itemize}
+\end{frame}
+
+% =============================================================================
+% SLIDE FINAL: ENCERRAMENTO / PERGUNTAS
+% =============================================================================
+\begin{frame}[plain,noframenumbering]
+  \vspace{0.15cm}
+  \noindent
+  \begin{minipage}[c]{\textwidth}
+    \includegraphics[height=0.92cm]{assets/logo_unir.png}%
+    \hfill%
+    \includegraphics[height=1.08cm]{assets/logo_faeti.png}%
+    \hfill%
+    \includegraphics[height=0.88cm]{assets/logo_curso_azul.png}%
+  \end{minipage}
+
+  \vspace{0.3cm}
+  {\color{RuleGray}\rule{\textwidth}{0.6pt}}
+  \vspace{1.2cm}
+
+  \begin{center}
+    {\titlefont\bfseries\fontsize{28}{32}\selectfont\color{UnirNavy} Obrigado!}\\[0.3cm]
+    {\titlefont\large\color{InkMuted} Perguntas e considerações da banca}\\[0.8cm]
+    {\normalsize\bfseries\color{InkDark} José Estevão Marques Rocha}\\[3pt]
+    {\small\color{InkMuted} Orientador: Prof. Lucas Marques da Cunha}\\[10pt]
+    {\footnotesize\texttt{\color{UnirNavy}github.com/zecarioco/low-resource-dataset-distillation}}
+  \end{center}
+\end{frame}
+
+\end{document}
