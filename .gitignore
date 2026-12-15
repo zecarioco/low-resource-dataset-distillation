@@ -44,6 +44,12 @@ monografia/utfpr-tcc.pdf
 referencias/
 documentos_unir/
 
+# === Segredos locais e monitor remoto ===
+.env
+.env.*
+.discord_monitor.*
+tcc-notify
+
 # === Sistema operacional / editores ===
 .DS_Store
 Thumbs.db
