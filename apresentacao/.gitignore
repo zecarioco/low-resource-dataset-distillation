@@ -1,4 +1,5 @@
 *.pdf
+!figuras/*.pdf
 *.aux
 *.log
 *.nav
