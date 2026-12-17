@@ -12,7 +12,7 @@ Todo o código-fonte desenvolvido neste Trabalho de Conclusão de Curso, incluin
 \url{https://github.com/zecarioco/low-resource-dataset-distillation}
 \end{center}
 
-As dependências Python são fixadas via gerenciador \texttt{uv} (\texttt{experimentos/\allowbreak pyproject.toml} e \texttt{experimentos/\allowbreak uv.lock}), com semente determinística fixa em Python, NumPy, PyTorch e cuDNN (\texttt{torch.backends.\allowbreak cudnn.deterministic = True}). Os módulos principais organizam-se em \texttt{experimentos/src/}:
+As dependências Python são fixadas via gerenciador \texttt{uv} (arquivos \texttt{pyproject.toml} e \texttt{uv.lock} em \texttt{experimentos/}), com semente determinística fixa em Python, NumPy, PyTorch e cuDNN (modo determinístico ativado via \texttt{cudnn.deterministic = True}). Os módulos principais organizam-se em \texttt{experimentos/src/}:
 \begin{itemize}
     \item \texttt{data.py} e \texttt{models.py}: carregamento normalizado do CIFAR-10 e definições das arquiteturas \textit{ConvNet-3}, \textit{VGG-11} e \textit{ResNet-18} (adaptadas para $32 \times 32$ com normalização por instância).
     \item \texttt{losses.py} e \texttt{synthesize\_dc.py}: distância do cosseno por nó de saída e síntese DC com salvamento atômico de \textit{checkpoints} resumíveis.
