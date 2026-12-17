@@ -3,7 +3,7 @@
 Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação — FAETI / Universidade Federal de Rondônia, UNIR, Porto Velho, 2026).
 
 Autor: José Estevão Marques Rocha  
-Orientador: Prof. Lucas Marques da Cunha
+Orientador: Prof. Dr. Lucas Marques da Cunha
 
 ## Visão geral
 
