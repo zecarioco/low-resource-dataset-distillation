@@ -8,7 +8,6 @@
 \useoutertheme[subsection=false]{miniframes}
 \molochset{
   progressbar=none,
-  block=transparent,
   sectionpage=none,
 }
 
@@ -358,7 +357,7 @@
       A & 1 & 10 & 0,02\% & (1, 1) & Representação mínima \\
       B & 10 & 100 & 0,20\% & (10, 50) & Salto principal de acurácia \\
       C & 50 & 500 & 1,00\% & (50, 10) & Ponto de equilíbrio \\
-      D & 100 & 1.000 & 2,00\% & (100, 5) & Saturação (em execução) \\
+      D & 100 & 1.000 & 2,00\% & (100, 5) & Regime de saturação \\
       Ref. & 5.000 & 50.000 & 100\% & -- & Limite superior (\textit{Whole}) \\
       \bottomrule
     \end{tabular}
@@ -390,20 +389,20 @@
       1 & 0,02\% & 15,52 $\pm$ 1,44 & 21,10 $\pm$ 0,97 & \textbf{27,98 $\pm$ 0,56} & 0,47 (1.359$\times$) & 25,6 MB \\
       10 & 0,20\% & 26,52 $\pm$ 0,64 & 34,26 $\pm$ 0,85 & \textbf{44,49 $\pm$ 0,56} & 3,72 (170$\times$) & 204,9 MB \\
       50 & 1,00\% & 43,98 $\pm$ 0,49 & 48,90 $\pm$ 0,57 & \textbf{53,76 $\pm$ 0,51} & 18,79 (33,6$\times$) & 518,9 MB \\
-      100 & 2,00\% & \textit{[em curso]} & \textit{[em curso]} & \textit{[em curso]} & -- & -- \\
+      100 & 2,00\% & 50,57 $\pm$ 0,81 & \textbf{54,60 $\pm$ 0,67} & 53,77 $\pm$ 0,66 & 37,42 (16,9$\times$) & 518,9 MB \\
       \midrule
       5.000 & 100\% & \multicolumn{3}{c}{Dataset Completo: \textbf{81,25 $\pm$ 0,04}} & 632,0 (1$\times$) & 518,9 MB \\
       \bottomrule
     \end{tabular}
   \end{center}
 
-  \vspace{0.2cm}
-  \small
-  \setlength{\itemsep}{5pt}
+  \vspace{0.15cm}
+  \footnotesize
+  \setlength{\itemsep}{4pt}
   \begin{itemize}
-    \item Os valores reproduzem a Tabela 1 de Zhao et al. (2021) com diferença abaixo de 0,4 p.p. (28,3\%, 44,9\% e 53,9\% no artigo original em GTX 1080-Ti).
-    \item O maior salto ocorre de IPC 1 para IPC 10 (+16,51 p.p.), onde 100 imagens destiladas já superam 500 imagens aleatórias (43,98\%).
-    \item Com 1\% dos dados (IPC 50), o DC recupera 66,2\% da acurácia do conjunto completo; o F1-Macro acompanha de perto (53,45\%).
+    \item Replica a Tabela 1 de Zhao et al. (2021) com diferença abaixo de 0,4 p.p. em IPC 1, 10 e 50 (28,3\%, 44,9\% e 53,9\% no artigo em GTX 1080-Ti).
+    \item O maior retorno ocorre de IPC 1 para IPC 10 (+16,51 p.p.); em IPC 50 (1\% dos dados), o DC recupera 66,2\% da acurácia do conjunto completo.
+    \item \textbf{\color{AlertRed}Achado além do artigo original:} em IPC 100, o DC trava em platô (53,77\%, $+0{,}006$ p.p., $p = 0{,}739$) e o \textit{Herding} assume a liderança (54,60\% em 3,7 min vs. 27,85 h de síntese).
   \end{itemize}
 \end{frame}
 
@@ -414,11 +413,12 @@
     \end{column}
     \begin{column}{0.39\textwidth}
       \small
-      \setlength{\itemsep}{8pt}
+      \setlength{\itemsep}{7pt}
       \begin{itemize}
-        \item Em todos os 6 contrastes na \textit{ConvNet-3} (DC vs. \textit{Random} e \textit{Herding} em IPC 1, 10 e 50), $p = 3{,}0 \times 10^{-11}$ e Delta de Cliff $\delta = +1{,}000$.
-        \item Nenhuma das 30 execuções dos \textit{baselines} encostou na menor execução do DC.
-        \item O DC reduz a variância entre sementes em IPC 1: desvio padrão de 0,56 p.p. contra 0,97 p.p. (\textit{Herding}) e 1,44 p.p. (\textit{Random}).
+        \item Todas as 24 comparações do estudo (4 IPCs $\times$ 3 redes $\times$ 2 \textit{baselines}) são significativas a $\alpha = 0{,}01$.
+        \item Na \textit{ConvNet-3}, $\delta = +1{,}000$ de IPC 1 a 50 e contra \textit{Random} em IPC 100 (sem sobreposição entre grupos).
+        \item Em IPC 100, a ordem se inverte a favor do \textit{Herding} ($p = 7{,}9 \times 10^{-5}$, $\delta = -0{,}594$, efeito grande).
+        \item Em IPC 1, o DC reduz o desvio padrão para 0,56 p.p. contra 1,44 p.p. da seleção aleatória.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -440,7 +440,8 @@
 
 \begin{frame}{Bloco 2: Comparativo Numérico Cross-Architecture}
   \begin{center}
-    \footnotesize
+    \scriptsize
+    \renewcommand{\arraystretch}{0.95}
     \begin{tabular}{@{}clrrr@{}}
       \toprule
       \textbf{IPC} & \textbf{Método} & \textbf{ConvNet-3 (\%)} & \textbf{VGG-11 (\%)} & \textbf{ResNet-18 (\%)} \\
@@ -459,56 +460,62 @@
         & Random & 43,98 $\pm$ 0,49 & 30,59 $\pm$ 0,95 & \textbf{26,82 $\pm$ 0,76} \\
         & Herding & 48,90 $\pm$ 0,57 & \textbf{31,45 $\pm$ 0,80} & 26,80 $\pm$ 0,60 \\
         & DC & \textbf{53,76 $\pm$ 0,51} & 29,11 $\pm$ 0,92 & 20,21 $\pm$ 0,79 \\
+      \midrule
+      \multirow{3}{*}{100}
+        & Random & 50,57 $\pm$ 0,81 & 41,83 $\pm$ 1,12 & 31,12 $\pm$ 0,82 \\
+        & Herding & \textbf{54,60 $\pm$ 0,67} & \textbf{44,50 $\pm$ 0,88} & \textbf{31,57 $\pm$ 0,63} \\
+        & DC & 53,77 $\pm$ 0,66 & 38,03 $\pm$ 0,53 & 23,70 $\pm$ 0,79 \\
       \bottomrule
     \end{tabular}
   \end{center}
 
-  \vspace{0.12cm}
+  \vspace{0.08cm}
   \footnotesize
   \noindent
-  Sem aumento de dados diferenciável (DSA), o crescimento de $T$ ($1 \rightarrow 10 \rightarrow 50$) especializa os pixels sintéticos nos filtros rasos da \textit{ConvNet-3}, prejudicando a transferência para blocos residuais (\textit{ResNet-18}, $\delta = -1{,}000$ em IPC 50).
+  Sem DSA, crescer $T$ ($1 \rightarrow 10 \rightarrow 50 \rightarrow 100$) especializa os pixels nos filtros rasos da \textit{ConvNet-3}. Em IPC 100, o DC perde para \textit{Random} e \textit{Herding} na \textit{VGG-11} ($-6{,}47$ p.p.) e na \textit{ResNet-18} ($-7{,}86$ p.p., $\delta = -1{,}000$).
 \end{frame}
 
 \begin{frame}{Eficiência Computacional: Tempo, VRAM e Amortização}
   \begin{center}
-    \includegraphics[width=0.80\textwidth]{../monografia/dados/figuras/eficiencia_tempo_vram.pdf}
+    \includegraphics[width=0.74\textwidth]{../monografia/dados/figuras/eficiencia_tempo_vram.pdf}
   \end{center}
 
-  \vspace{0.06cm}
+  \vspace{0.05cm}
   \footnotesize
   \setlength{\itemsep}{3pt}
   \begin{itemize}
-    \item A síntese DC ficou abaixo de 35\% dos 6 GB em todos os casos (565 MB em IPC 1; 808 MB em IPC 10; 1.834 MB em IPC 50): o gargalo do DC é temporal, não de VRAM.
-    \item Ponto de amortização frente aos 10,5 min do treino completo: IPC 1 paga-se no 1º re-treino (6,2 min), IPC 10 após 16 treinos (2,63 h) e IPC 50 após 72 treinos (12,30 h).
+    \item A síntese DC ficou abaixo de 54\% da VRAM utilizável até IPC 100 (565 MB $\rightarrow$ 3.111 MB): o gargalo do DC em 6 GB é temporal, não de memória.
+    \item Amortização frente aos 10,5 min do treino completo: 1 treino (IPC 1, 6,2 min), 16 treinos (IPC 10, 2,63 h), 72 treinos (IPC 50, 12,30 h) e 169 treinos (IPC 100, 27,85 h — sem ganho sobre IPC 50; \textit{Herding} leva 3,7 min).
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Bloco 3: Teste de Estresse em 6 GB (DC vs. MTT)}
   \begin{center}
-    \includegraphics[width=0.64\textwidth]{../monografia/dados/figuras/mtt_vs_dc_vram.pdf}
+    \includegraphics[width=0.63\textwidth]{../monografia/dados/figuras/mtt_vs_dc_vram.pdf}
   \end{center}
 
-  \vspace{0.06cm}
+  \vspace{0.05cm}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.55\textwidth}
+    \begin{column}{0.56\textwidth}
       \scriptsize
-      \setlength{\tabcolsep}{4.5pt}
+      \setlength{\tabcolsep}{4.2pt}
       \begin{tabular}{@{}lrrr@{}}
         \toprule
-        \textbf{Método (IPC 50)} & \textbf{VRAM} & \textbf{Disco aux.} & \textbf{Status} \\
+        \textbf{Método (IPC 50 / 100)} & \textbf{VRAM} & \textbf{Disco aux.} & \textbf{Status} \\
         \midrule
-        DC ($K=1000$) & 1.833,5 MB & 0 MB & \textcolor{OkTeal}{\textbf{OK}} \\
-        MTT \textit{full-batch} & $> 5.448$ MB & 12,20 GB* & \textcolor{AlertRed}{\textbf{OOM}} \\
+        DC ($K=1000$, IPC 50) & 1.833,5 MB & 0 MB & \textcolor{OkTeal}{\textbf{OK}} \\
+        DC ($K=1000$, IPC 100) & 3.110,6 MB & 0 MB & \textcolor{OkTeal}{\textbf{OK}} \\
+        MTT \textit{full-batch} & $> 5.017$ MB & 12,20 GB* & \textcolor{AlertRed}{\textbf{OOM}} \\
         MTT \textit{batch}=64 ($N\!\ge\!30$) & $> 5.558$ MB & 12,20 GB* & \textcolor{AlertRed}{\textbf{OOM}} \\
         \bottomrule
       \end{tabular}
     \end{column}
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.41\textwidth}
       \footnotesize
       \setlength{\itemsep}{3pt}
       \begin{itemize}
         \item Dos 24 cenários testados no MTT, 15 terminaram em \textit{CUDA Out of Memory} (100\% do \textit{full-batch} em IPC 50 e 100).
-        \item Pré-treinar 200 especialistas demanda cerca de 17,65 h de GPU e 12,20 GB em disco antes da destilação.
+        \item Pré-treinar 200 especialistas exige 17,65 h de GPU e 12,20 GB em disco antes da destilação.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -521,17 +528,17 @@
     \end{column}
     \begin{column}{0.36\textwidth}
       \small
-      \setlength{\itemsep}{8pt}
+      \setlength{\itemsep}{7pt}
       \begin{itemize}
         \item Em IPC 1, cada imagem condensa silhuetas e cores médias da classe (fundo azul em \textit{airplane} e \textit{ship}; contornos de veículos).
-        \item Em IPC 10 e 50, surgem poses e fundos variados, misturados a texturas de alta frequência.
-        \item As amostras agregam gradientes sem reproduzir fotos individuais (útil sob a ótica da LGPD), mas não oferecem garantia formal de privacidade diferencial.
+        \item Em IPC 10 e 50 surgem poses variadas; em IPC 100, várias amostras ainda retêm ruído sob $K=1000$, acompanhando o platô de acurácia.
+        \item As imagens agregam gradientes sem copiar fotos reais (útil sob a LGPD), mas sem garantia formal de privacidade diferencial.
       \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Análise Qualitativa: Erros por Classe (IPC 50)}
+\begin{frame}{Análise Qualitativa: Erros por Classe (IPC 100)}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.53\textwidth}
       \begin{center}
@@ -542,9 +549,9 @@
       \small
       \setlength{\itemsep}{8pt}
       \begin{itemize}
-        \item Maiores acertos em classes com silhueta regular ou fundo mais estável: \textit{automobile} (67,9\%), \textit{ship} (65,2\%), \textit{airplane} (63,2\%) e \textit{horse} (63,0\%).
-        \item Maiores quedas em animais de textura variada: \textit{bird} (37,8\%), \textit{cat} (42,4\%), \textit{deer} (42,9\%) e \textit{dog} (44,8\%).
-        \item Principais confusões são semanticamente próximas: \textit{dog} $\rightarrow$ \textit{cat} (18,9\%), \textit{truck} $\rightarrow$ \textit{automobile} (18,5\%) e \textit{cat} $\rightarrow$ \textit{dog} (17,3\%).
+        \item Maiores acertos em classes com silhueta regular ou fundo mais estável: \textit{automobile} (73,3\%), \textit{frog} (66,0\%), \textit{horse} (65,4\%) e \textit{airplane} (64,3\%).
+        \item Maiores quedas em animais de textura variada e caminhões: \textit{cat} (38,2\%), \textit{bird} (39,3\%), \textit{deer} (42,5\%) e \textit{truck} (42,6\%).
+        \item Confusões coerentes semanticamente: \textit{truck} $\rightarrow$ \textit{automobile} (24,6\%), \textit{cat} $\rightarrow$ \textit{dog} (19,9\%) e \textit{dog} $\rightarrow$ \textit{cat} (16,7\%).
       \end{itemize}
     \end{column}
   \end{columns}
@@ -559,9 +566,20 @@
 \begin{frame}{Respostas às Perguntas de Pesquisa}
   \setlength{\itemsep}{8pt}
   \begin{itemize}
-    \item \textbf{\color{UnirNavy}PQ1:} na \textit{ConvNet-3}, o DC vence \textit{Random} e \textit{Herding} com $\delta = +1{,}000$ em todos os níveis concluídos (27,98\%, 44,49\% e 53,76\%) e reduz o treino de 632 s para 0,47 s a 18,79 s. O custo único de síntese (até 12,30 h em IPC 50) exige reutilização do conjunto para compensar.
-    \item \textbf{\color{UnirNavy}PQ2:} sem DSA, o DC puro não sustenta a vantagem em arquiteturas mais profundas conforme o IPC cresce. Em IPC 50, fica atrás do \textit{Herding} na \textit{VGG-11} (29,11\% vs. 31,45\%) e perde até para \textit{Random} na \textit{ResNet-18} (20,21\% vs. 26,82\%).
-    \item \textbf{\color{UnirNavy}PQ3:} sob 6 GB de VRAM, o MTT falhou com OOM em 15 de 24 cenários (100\% do \textit{full-batch} em IPC 50 e 100) e exige 17,65 h e 12,20 GB em disco para especialistas, enquanto o DC rodou com no máximo 1,83 GB de VRAM e 0 MB auxiliar.
+    \item \textbf{\color{UnirNavy}PQ1:} na \textit{ConvNet-3}, o DC vence os \textit{baselines} até IPC 50 (27,98\%, 44,49\% e 53,76\%, $\delta = +1{,}000$), mas satura em IPC 100 (53,77\%, $p = 0{,}739$ vs. IPC 50) e perde para o \textit{Herding} (54,60\% em 3,7 min vs. 27,85 h). A síntese só se paga com reuso repetido do conjunto.
+    \item \textbf{\color{UnirNavy}PQ2:} sem DSA, o DC puro perde transferibilidade conforme o IPC cresce. Em IPC 50 e 100, fica atrás do \textit{Herding} na \textit{VGG-11} (38,03\% vs. 44,50\%) e perde até para \textit{Random} na \textit{ResNet-18} (23,70\% vs. 31,12\%, $\delta = -1{,}000$).
+    \item \textbf{\color{UnirNavy}PQ3:} sob 6 GB de VRAM, o MTT falhou com OOM em 15 de 24 cenários (100\% do \textit{full-batch} em IPC 50 e 100) e exige 17,65 h e 12,20 GB em disco para especialistas, enquanto o DC rodou até IPC 100 com no máximo 3,11 GB de VRAM e 0 MB auxiliar.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Relevância Prática: Quando Usar (e Não Usar) DC em 6 GB}
+  \small
+  \setlength{\itemsep}{7pt}
+  \begin{itemize}
+    \item \textbf{\color{UnirNavy}Além da tabela original:} Zhao et al. (2021) pararam em IPC 50; testar IPC 100 expôs o limite prático do DC clássico (miopia de gradiente passo a passo + $K=1000$ sobre 1.000 imagens).
+    \item \textbf{\color{OkTeal}Quando usar DC em 6 GB:} compressão extrema ($\text{IPC} \in \{1, 10, 50\}$, destaque para IPC 10 em custo-benefício) na mesma arquitetura, quando o conjunto será reutilizado dezenas de vezes (HPO, NAS ou aprendizado contínuo).
+    \item \textbf{\color{AlertRed}Quando não usar DC clássico:} a partir de IPC 100 (\textit{Herding} vence em 3,7 min contra 27,85 h), em treinos únicos (treino completo leva 10,5 min) ou quando a arquitetura de produção difere da síntese (\textit{VGG-11} / \textit{ResNet-18}).
+    \item \textbf{\color{UnirNavy}O dilema em baixo recurso:} o DC cabe em 6 GB ($\le 3{,}11$ GB), mas estagna em $\approx 54\%$; o MTT tenta romper esse teto via trajetórias longas, mas esbarra em OOM e 12,2 GB de disco.
   \end{itemize}
 \end{frame}
 
@@ -569,22 +587,22 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \textbf{\color{UnirNavy}Contribuições}
-      \vspace{0.12cm}
+      \vspace{0.08cm}
       \footnotesize
-      \setlength{\itemsep}{4pt}
+      \setlength{\itemsep}{3pt}
       \begin{itemize}
-        \item Reprodução aberta do DC em PyTorch moderno sob GPU de 6 GB (diferença $< 0{,}4$ p.p. do artigo original).
-        \item Cálculo do ponto de amortização entre síntese e re-treinamentos.
-        \item Evidência estatística da queda de transferência do DC puro com o aumento de $T$ e mapeamento de OOM do MTT em 6 GB.
+        \item Reprodução aberta do DC em GPU de 6 GB (diferença $< 0{,}4$ p.p. do artigo original, 1.089 modelos avaliados).
+        \item Mapeamento do platô de saturação em IPC 100 e do ponto de amortização frente ao treino completo e ao \textit{Herding}.
+        \item Prova estatística (24/24 contrastes a $\alpha = 0{,}01$) da queda \textit{cross-architecture} e dos limites de OOM do MTT em 6 GB.
       \end{itemize}
 
-      \vspace{0.25cm}
-      {\normalsize\bfseries\color{UnirNavy}Limitações}
       \vspace{0.12cm}
+      {\normalsize\bfseries\color{UnirNavy}Limitações}
+      \vspace{0.08cm}
       \footnotesize
-      \setlength{\itemsep}{4pt}
+      \setlength{\itemsep}{3pt}
       \begin{itemize}
-        \item Baixa resolução ($32 \times 32$, CIFAR-10) e foco no DC clássico sem DSA; ponto IPC 100 em finalização.
+        \item Baixa resolução ($32 \times 32$, CIFAR-10) e avaliação restrita ao DC clássico sem DSA.
         \item Sem integração direta de consumo energético em watts-hora.
       \end{itemize}
     \end{column}
@@ -594,7 +612,7 @@
       \footnotesize
       \setlength{\itemsep}{6pt}
       \begin{itemize}
-        \item Avaliar \textit{Differentiable Siamese Augmentation} (DSA) e \textit{Distribution Matching} (DM) no mesmo limite de 6 GB para verificar ganhos de transferência na \textit{ResNet-18} e redução do tempo de síntese.
+        \item Avaliar \textit{Differentiable Siamese Augmentation} (DSA) e \textit{Distribution Matching} (DM) no mesmo limite de 6 GB para verificar se superam o platô de IPC 100 e a perda na \textit{ResNet-18}.
         \item Estender o protocolo a imagens de maior resolução e domínios sensíveis (como saúde), incorporando privacidade diferencial formal.
         \item Instrumentar a leitura contínua de energia (Wh) via telemetria da GPU para medir o balanço real de \textit{Green AI}.
       \end{itemize}

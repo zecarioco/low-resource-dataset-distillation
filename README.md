@@ -62,9 +62,9 @@ Todos os experimentos foram concluídos no perfil completo (`K = 1000`, `batch_r
 | IPC 100 (2,00% dos dados) | 50,57 ± 0,81% | **54,60 ± 0,67%** | 53,77 ± 0,66% | 518,9 MB | 16,9× |
 | Conjunto completo (50k) | — | — | **81,25 ± 0,04%** | 518,9 MB | 1,0× |
 
-Todas as 24 comparações pareadas em `IPC ∈ {1, 10, 50, 100}` são estatisticamente significativas (α = 0,01). Na `ConvNet-3`, o DC vence até IPC 50 (p = 3,0 × 10⁻¹¹, Delta de Cliff = +1,000), mas satura em IPC 100 (53,77% em 27,85 h de síntese) e fica atrás do *Herding* (54,60% em 3,7 min de seleção). Na transferência entre arquiteturas, o DC cai abaixo do *Herding* em IPC 50 e IPC 100 tanto na `VGG-11` (38,03% vs. 44,50%) quanto na `ResNet-18` (23,70% vs. 31,57%).
+Todas as 24 comparações pareadas em `IPC ∈ {1, 10, 50, 100}` são estatisticamente significativas (α = 0,01). Na `ConvNet-3`, o DC vence até IPC 50 (p = 3,0 × 10⁻¹¹, Delta de Cliff = +1,000), mas satura em IPC 100 (53,77%, diferença de +0,006 p.p. sobre IPC 50, p = 0,739) após 27,85 h de síntese e fica atrás do *Herding* (54,60% em 3,7 min de seleção). Na transferência entre arquiteturas, o DC cai abaixo do *Herding* em IPC 50 e IPC 100 tanto na `VGG-11` (38,03% vs. 44,50%) quanto na `ResNet-18` (23,70% vs. 31,57%).
 
-No teste de estresse em 6 GB, o MTT exigiu 17,65 horas de GPU e 12,20 GB em disco para pré-computar 200 trajetórias de especialistas e sofreu CUDA Out of Memory em 15 de 24 cenários. O DC concluiu todos os quatro níveis abaixo de 3,12 GB de VRAM alocada, sem armazenamento auxiliar.
+No teste de estresse em 6 GB, o MTT exigiu 17,65 horas de GPU e 12,20 GB em disco para pré-computar 200 trajetórias de especialistas e sofreu CUDA Out of Memory em 15 de 24 cenários. O DC concluiu todos os quatro níveis abaixo de 3,12 GB de VRAM alocada, sem armazenamento auxiliar. Na prática, em GPUs de 6 GB, o DC clássico compensa entre IPC 1 e IPC 50 na arquitetura nativa quando o conjunto é reutilizado dezenas de vezes; a partir de IPC 100 ou em transferência para arquiteturas mais profundas, o *Herding* entrega acurácia superior em poucos minutos.
 
 ## Reprodução dos experimentos
 

@@ -18,7 +18,7 @@ Grande parte da literatura, porém, concentra-se na máxima acurácia absoluta (
 
 Enquanto grandes empresas treinam modelos em \textit{clusters} dedicados, instituições regionais, \textit{startups} e pesquisadores independentes esbarram no custo de armazenar grandes volumes de dados e manter \textit{hardware} especializado. Testar a Destilação de Datasets sob um limite real de 6 GB de VRAM permite medir até que ponto comprimir os dados reduz a dependência de infraestrutura pesada.
 
-Há também poucos estudos que avaliem, no mesmo ambiente controlado, acurácia, tempo de convergência, pico de VRAM, transferência entre arquiteturas e limites de memória de métodos mais recentes como o MTT. Essas medições ajudam a decidir, na prática, quando vale a pena aceitar uma perda de acurácia em troca de treinos muito mais curtos e leves.
+Há também poucos estudos que avaliem, no mesmo ambiente controlado, acurácia, tempo de convergência, pico de VRAM, transferência entre arquiteturas e limites de memória de métodos mais recentes como o MTT. Como a tabela original de \citeonline{zhao2021dataset} encerra-se em $\text{IPC} = 50$, mapear também o ponto de saturação em $\text{IPC} = 100$ ajuda a definir, com critério empírico, até onde a destilação compensa frente a métodos simples de seleção (\textit{coresets}) e quando deixa de fazer sentido em uma GPU de consumo.
 
 Além da economia direta de tempo e memória, o tema toca duas questões práticas: a privacidade sob a LGPD, já que imagens destiladas são sínteses matemáticas e não registros diretos de indivíduos do banco original, e a sustentabilidade computacional (\textit{Green AI}) \cite{schwartz2020green}, pois treinos mais curtos consomem menos energia elétrica.
 
