@@ -1,4 +1,4 @@
-name: Compilar Monografia (LaTeX)
+name: Compilar Monografia e Apresentação (LaTeX)
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "monografia/**"
+      - "apresentacao/**"
       - ".github/workflows/build-monografia.yml"
   workflow_dispatch:
 
@@ -14,13 +15,13 @@ permissions:
 
 jobs:
   build-pdf:
-    name: Compilar PDF e atualizar release latest
+    name: Compilar PDFs e atualizar release latest
     runs-on: ubuntu-latest
     steps:
       - name: Checkout do repositório
         uses: actions/checkout@v4
 
-      - name: Compilar LaTeX (abnTeX2 / latexmk)
+      - name: Compilar Monografia (abnTeX2 / latexmk)
         uses: xu-cheng/latex-action@v3
         with:
           working_directory: monografia
@@ -28,8 +29,18 @@ jobs:
           latexmk_use_lualatex: false
           args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
 
-      - name: Preparar arquivo final do PDF
-        run: cp monografia/utfpr-tcc.pdf DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf
+      - name: Compilar Apresentação (Beamer / latexmk)
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: apresentacao
+          root_file: apresentacao.tex
+          latexmk_use_lualatex: false
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
+
+      - name: Preparar arquivos finais dos PDFs
+        run: |
+          cp monografia/utfpr-tcc.pdf DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf
+          cp apresentacao/apresentacao.pdf ApresentacaoTCC_MarquesRocha.pdf
 
       - name: Atualizar tag latest
         run: |
@@ -43,15 +54,18 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release delete-asset latest monografia-tcc.pdf --yes || true
 
-      - name: Publicar PDF na release latest
+      - name: Publicar PDFs na release latest
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: "Monografia TCC (Última Versão)"
+          name: "TCC — Monografia e Apresentação (Última Versão)"
           make_latest: true
           body: |
-            Compilação automática da monografia em LaTeX (`abnTeX2`).
+            Compilação automática em LaTeX da monografia (`abnTeX2`) e dos slides da defesa (`Beamer`).
 
             - **Commit:** `${{ github.sha }}`
-            - **Download direto:** `DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf`
-          files: DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf
+            - **Monografia:** `DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf`
+            - **Apresentação:** `ApresentacaoTCC_MarquesRocha.pdf`
+          files: |
+            DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf
+            ApresentacaoTCC_MarquesRocha.pdf

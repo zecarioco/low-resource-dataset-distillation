@@ -23,6 +23,9 @@ Os experimentos no CIFAR-10 investigam três perguntas:
 ├── LICENSE                   # Licença MIT do código-fonte
 ├── README.md
 ├── tcc                       # CLI de controle dos experimentos (start, pause, stts, audit, log)
+├── apresentacao/             # Slides da defesa em LaTeX Beamer (tema Moloch)
+│   ├── apresentacao.tex      # Apresentação com destaques progressivos
+│   └── assets/               # Logotipos institucionais (UNIR, FAETI, CCOMP)
 ├── monografia/               # Texto completo do TCC em LaTeX (template abnTeX2 FAETI/UNIR)
 │   ├── utfpr-tcc.tex         # Arquivo principal de compilação
 │   ├── gerar_figuras.py      # Geração das 7 figuras vetoriais (PDF 300 DPI) a partir dos CSVs
@@ -93,16 +96,19 @@ cd experimentos
 .venv/bin/python scripts/run_phase3.py --profile full --ipcs 10
 ```
 
-### 3. Figuras e PDF do TCC
+### 3. Figuras, PDF do TCC e slides da defesa
 
-A versão compilada mais recente do PDF fica disponível na release `latest`: [DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf](https://github.com/zecarioco/low-resource-dataset-distillation/releases/latest/download/DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf), atualizada pelo GitHub Actions a cada alteração em `monografia/`.
+Os PDFs compilados mais recentes ficam disponíveis na release `latest`, atualizados pelo GitHub Actions a cada alteração em `monografia/` ou `apresentacao/`:
+
+- Monografia: [DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf](https://github.com/zecarioco/low-resource-dataset-distillation/releases/latest/download/DestilacaoDatasetsBaixoRecurso_MarquesRocha.pdf)
+- Apresentação: [ApresentacaoTCC_MarquesRocha.pdf](https://github.com/zecarioco/low-resource-dataset-distillation/releases/latest/download/ApresentacaoTCC_MarquesRocha.pdf)
 
 Para gerar novamente as figuras vetoriais a partir dos CSVs e compilar localmente:
 
 ```bash
 experimentos/.venv/bin/python monografia/gerar_figuras.py
-cd monografia
-latexmk -pdf utfpr-tcc.tex
+cd monografia && latexmk -pdf utfpr-tcc.tex
+cd ../apresentacao && latexmk -pdf apresentacao.tex
 ```
 
 ## Referências e implementações oficiais
