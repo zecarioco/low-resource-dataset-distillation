@@ -3,7 +3,7 @@
 Trabalho de Conclusão de Curso (Bacharelado em Ciência da Computação — FAETI / Universidade Federal de Rondônia, UNIR, Porto Velho, 2026).
 
 Autor: José Estevão Marques Rocha  
-Orientador: Prof. Lucas Marques da Cunha
+Orientador: Prof. Dr. Lucas Marques da Cunha
 
 ## Visão geral
 
@@ -52,19 +52,19 @@ Os experimentos no CIFAR-10 investigam três perguntas:
 
 ## Resumo dos resultados
 
-Todos os testes rodam no perfil completo (`K = 1000`, `batch_real = 256`, N = 30 execuções por cenário no CIFAR-10). O nível `IPC = 100` ainda está em execução.
+Todos os experimentos foram concluídos no perfil completo (`K = 1000`, `batch_real = 256`, N = 30 execuções por cenário no CIFAR-10, 1.089 modelos avaliados).
 
 | Cenário (`ConvNet-3` nativa) | Seleção aleatória | *Herding* (*coreset*) | DC (gradientes) | VRAM treino (DC) | *Speedup* vs. completo |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | IPC 1 (0,02% dos dados) | 15,52 ± 1,44% | 21,10 ± 0,97% | **27,98 ± 0,56%** | 25,6 MB | 1.359× |
 | IPC 10 (0,20% dos dados) | 26,52 ± 0,64% | 34,26 ± 0,85% | **44,49 ± 0,56%** | 204,9 MB | 170× |
 | IPC 50 (1,00% dos dados) | 43,98 ± 0,49% | 48,90 ± 0,57% | **53,76 ± 0,51%** | 518,9 MB | 33,6× |
-| IPC 100 (2,00% dos dados) | *em curso* | *em curso* | *em curso* | — | — |
+| IPC 100 (2,00% dos dados) | 50,57 ± 0,81% | **54,60 ± 0,67%** | 53,77 ± 0,66% | 518,9 MB | 16,9× |
 | Conjunto completo (50k) | — | — | **81,25 ± 0,04%** | 518,9 MB | 1,0× |
 
-As 18 comparações pareadas concluídas em `IPC ∈ {1, 10, 50}` são estatisticamente significativas (α = 0,01; na `ConvNet-3`, p = 3,0 × 10⁻¹¹ e Delta de Cliff = +1,000). Na transferência entre arquiteturas, o ganho do DC cai conforme o IPC sobe e fica atrás do *Herding* em IPC 50 na `VGG-11` (29,11% vs. 31,45%) e na `ResNet-18` (20,21% vs. 26,80%).
+Todas as 24 comparações pareadas em `IPC ∈ {1, 10, 50, 100}` são estatisticamente significativas (α = 0,01). Na `ConvNet-3`, o DC vence até IPC 50 (p = 3,0 × 10⁻¹¹, Delta de Cliff = +1,000), mas satura em IPC 100 (53,77% em 27,85 h de síntese) e fica atrás do *Herding* (54,60% em 3,7 min de seleção). Na transferência entre arquiteturas, o DC cai abaixo do *Herding* em IPC 50 e IPC 100 tanto na `VGG-11` (38,03% vs. 44,50%) quanto na `ResNet-18` (23,70% vs. 31,57%).
 
-No teste de estresse em 6 GB, o MTT exigiu 17,65 horas de GPU e 12,20 GB em disco para pré-computar 200 trajetórias de especialistas e sofreu CUDA Out of Memory em 15 de 24 cenários. O DC permaneceu abaixo de 1,85 GB de VRAM em todos os níveis concluídos, sem armazenamento auxiliar.
+No teste de estresse em 6 GB, o MTT exigiu 17,65 horas de GPU e 12,20 GB em disco para pré-computar 200 trajetórias de especialistas e sofreu CUDA Out of Memory em 15 de 24 cenários. O DC concluiu todos os quatro níveis abaixo de 3,12 GB de VRAM alocada, sem armazenamento auxiliar.
 
 ## Reprodução dos experimentos
 

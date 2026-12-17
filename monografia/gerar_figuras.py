@@ -175,7 +175,7 @@ def gen_eficiencia_tempo_vram(eval_df: pd.DataFrame, syn_df: pd.DataFrame, ipcs:
     b1 = ax1.bar(x - w / 2, train_t, width=w, label="Treino ConvNet-3 (por execução)", color="#2b6cb0")
     b2 = ax1.bar(x[:-1] + w / 2, synth_t[:-1], width=w, label="Síntese DC (custo único)", color="#dd6b20")
     ax1.set_yscale("log")
-    ax1.set_ylim(0.2, 180000)
+    ax1.set_ylim(0.2, 600000)
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels)
     ax1.set_ylabel("Tempo de Relógio (segundos, escala log)")
@@ -267,7 +267,7 @@ def gen_mtt_vs_dc_vram(mtt_df: pd.DataFrame, syn_df: pd.DataFrame) -> None:
     ax1.set_title("(a) Estresse de VRAM e OOM no MTT (RTX 4050, 6 GB)")
 
     # (b) Comparação direta DC vs MTT (N=20 full-batch) por IPC
-    ipcs_cmp = [1, 10, 50]
+    ipcs_cmp = [1, 10, 50, 100]
     dc_vram = [
         syn_df[(syn_df["method"] == "dc") & (syn_df["ipc"] == i)]["peak_vram_allocated_mb"].mean()
         for i in ipcs_cmp
@@ -309,10 +309,15 @@ def gen_mtt_vs_dc_vram(mtt_df: pd.DataFrame, syn_df: pd.DataFrame) -> None:
 
 
 def gen_distilled_panel() -> None:
-    """Painel visual anotado de imagens sintéticas DC (IPC=1, IPC=10 e IPC=50) com cabeçalho de classes."""
-    specs = [(1, 1, "DC IPC=1"), (10, 3, "DC IPC=10\n(3 de 10)"), (50, 3, "DC IPC=50\n(3 de 50)")]
+    """Painel visual anotado de imagens sintéticas DC (IPC=1, 10, 50 e 100) com cabeçalho de classes."""
+    specs = [
+        (1, 1, "DC IPC=1"),
+        (10, 2, "DC IPC=10\n(2 de 10)"),
+        (50, 2, "DC IPC=50\n(2 de 50)"),
+        (100, 2, "DC IPC=100\n(2 de 100)"),
+    ]
     total_rows = sum(s[1] for s in specs)
-    fig, axes = plt.subplots(total_rows, 10, figsize=(10.2, 7.6), gridspec_kw={"wspace": 0.06, "hspace": 0.08})
+    fig, axes = plt.subplots(total_rows, 10, figsize=(10.2, 7.6), gridspec_kw={"wspace": 0.06, "hspace": 0.10})
 
     row_cursor = 0
     for ipc, n_rows, row_label in specs:
